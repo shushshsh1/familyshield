@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAMILYSHIELD prototype</title>
+<meta name="claude:search" content="Interactive prototype of FAMILYSHIELD 360, a family protection check-up concept for SBI Life IdeationX. Values unpaid care at home, maps financial dependants and shared loans, explains an indicative protection gap, prompts reviews when responsibilities change, prepares nominees, supports beneficiaries after a claim and shows a conceptual SBI Life ecosystem fit. Navy and blue fintech look with a guided jury demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f8f9,#0f0c24);--ink:light-dark(#272833,#eceaf6);--mute:light-dark(#6b6c7e,#a7a5bf);
+--line:light-dark(#e3e2ec,#2b2750);--soft:light-dark(#f1f2f5,#18143a);--card:light-dark(#ffffff,#141033);
+--navy:#2a2076;--acc:light-dark(#2a2076,#aaa4f2);--accsoft:light-dark(#ecebf6,#221c55);
+--pink:#d92157;--plum:#611961;--grad:linear-gradient(90deg,#d92157 0%,#611961 100%);
+--red:light-dark(#d92157,#ff6f97);--redsoft:light-dark(#fce8ee,#3a1328);
+--grn:light-dark(#2f7d10,#7fd85a);--grnsoft:light-dark(#eaf5e3,#16290f);--amb:light-dark(#9a5b00,#f5b462);--ambsoft:light-dark(#fff4e0,#2e2210)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Lato,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lato,sans-serif;font-weight:900;line-height:1.15;margin:0}
+button,select{font:inherit;cursor:pointer;border:0;border-radius:6px;min-height:40px;padding:8px 14px;background:var(--soft);color:var(--ink)}
+select{border:1.5px solid var(--line);background:var(--card);font-size:15px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--navy);color:#fff;font-weight:700}
+.cta .pri,button.grad{background:var(--grad);color:#fff}
+button.ghost{background:transparent;border:1.5px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input[type=number],input[type=text]{font:inherit;font-size:16px;width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=checkbox]{accent-color:var(--acc)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{background:var(--navy);color:#fff;border-bottom:3px solid transparent;border-image:var(--grad) 1}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 0}
+.brand{display:flex;align-items:center;gap:10px}
+.brand b{font:700 21px Lato,sans-serif;letter-spacing:.4px}
+.brand small{opacity:.8;font-size:12px}
+.top .acts{display:flex;gap:8px;flex-wrap:wrap}
+.top .acts button{background:rgba(255,255,255,.12);color:#fff}
+.top .acts button.pri{background:var(--grad);color:#fff}
+.concept{background:#1d1659;color:#d6d3f0;font-size:12.5px;text-align:center;padding:6px 12px}
+nav.steps{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.8fr);gap:10px;padding:14px 0}
+.pillar{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px}
+.pillar>span{display:block;font:600 11.5px Lato,sans-serif;color:var(--mute);padding:2px 6px 6px;text-transform:uppercase;letter-spacing:.06em}
+.pillar div{display:flex;gap:6px;flex-wrap:wrap}
+.pillar button{flex:1 1 110px;background:var(--soft);text-align:left;font-size:13.5px;font-weight:600;border:1.5px solid transparent}
+.pillar button i{font-style:normal;color:var(--acc);margin-right:6px}
+.pillar button[aria-current=true]{border-color:var(--acc);background:var(--accsoft)}
+.sum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.sum div{border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card)}
+.sum span{display:block;font-size:12.5px;color:var(--mute)}
+.sum b{font:700 21px Lato,sans-serif;white-space:nowrap}
+.sum .g b{color:var(--red)}
+.sum .c{border-style:dashed;border-color:var(--grn)}
+.sum .c b{color:var(--grn)}
+main{padding-bottom:140px}
+.view{display:grid;gap:16px;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:18px}
+.card h2{font-size:22px;margin-bottom:6px}
+.card h3{font-size:16px;margin-bottom:8px}
+.lede{color:var(--mute);margin:0 0 12px}
+.eyebrow{font:900 12px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--pink)}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:center;padding:14px 0 4px}
+.hero h1{font-size:clamp(32px,4.4vw,50px);margin:8px 0 12px}
+.hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:17px;color:var(--mute);max-width:58ch;margin:0}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.cta .pri{font-size:16px;padding:12px 20px}
+.prog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.prog div{font-size:13px;color:var(--mute)}
+.prog div i{display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:6px}
+.prog div.on i{background:var(--acc)}
+.prog div.on{color:var(--ink);font-weight:600}
+.checkup{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px}
+.checkup .prog{margin:0;flex:1 1 360px}
+.checkup b{font:600 13.5px Lato,sans-serif}
+.slip{display:grid;gap:8px;margin:6px 0 0;padding:0;list-style:none}
+.slip li{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--soft);font-size:14.5px}
+.slip svg{flex:none}
+.insight{display:flex;gap:12px;align-items:flex-start;background:var(--accsoft);border-radius:10px;padding:12px 14px}
+.insight .n{flex:none;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent!important;font:900 26px Lato,sans-serif;color:var(--acc);line-height:1;white-space:nowrap}
+.insight p{margin:0;font-size:14px}
+.insight small{display:block;color:var(--mute);font-size:11.5px;margin-top:4px}
+svg text{font-family:Lato,sans-serif}
+#map{width:100%;height:450px;display:block}
+.node{cursor:pointer}
+.node:hover rect,.node.sel rect{stroke-width:3}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--accsoft);font-size:13.5px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:8px 0}
+label{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
+.bar{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .5s}
+.task{display:grid;grid-template-columns:auto minmax(0,1.6fr) repeat(3,minmax(0,.8fr)) minmax(0,.9fr);gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.task.h{font-size:12px;color:var(--mute);padding-top:0}
+.task input[type=checkbox]{width:22px;height:22px}
+.task input[type=number]{padding:6px 8px}
+.task .tm{text-align:right;font:600 14px Lato,sans-serif;white-space:nowrap}
+.task.off{opacity:.5}
+.ti small{display:none;font-size:11px;color:var(--mute)}
+.r3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.phone .ghosty{opacity:.45}
+.lastgrid{align-items:start}.lastgrid>div:last-child{position:sticky;top:12px}
+.big{font:700 clamp(30px,4vw,42px) Lato,sans-serif;color:var(--acc);line-height:1.05}
+.big.r{color:var(--red)}.big.g{color:var(--grn)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+.kv b{font-family:Lato,sans-serif;white-space:nowrap;text-align:right}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--accsoft);color:var(--acc);vertical-align:2px}
+.tag.r{background:var(--redsoft);color:var(--red)}.tag.g{background:var(--grnsoft);color:var(--grn)}.tag.a{background:var(--ambsoft);color:var(--amb)}
+.note{font-size:13px;color:var(--mute)}
+.disc{font-size:13px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--soft)}
+.privacy{border:1.5px dashed var(--acc);border-radius:10px;padding:12px 14px;font-size:14px;background:var(--accsoft)}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.tile{border:1.5px solid var(--line);border-radius:10px;padding:12px;background:var(--card)}
+.tile span{display:block;font-size:12.5px;color:var(--mute)}
+.tile b{display:block;font:700 22px Lato,sans-serif;margin-top:2px;white-space:nowrap}
+.tile small{display:block;font-size:12px;color:var(--mute);margin-top:4px}
+.tile.gap{background:var(--redsoft);border-color:transparent}.tile.key{background:var(--navy);border-color:transparent}.tile.key span,.tile.key small{color:#d6d3f0}.tile.key b{color:#fff}.tile.gap b{color:var(--red)}
+.stack{display:flex;height:40px;border-radius:10px;overflow:hidden;background:var(--soft)}
+.stack i{display:block;height:100%;transition:width .6s ease}
+.stack i.hatch{background:repeating-linear-gradient(135deg,var(--red) 0 6px,var(--redsoft) 6px 12px)}
+.srow{display:grid;grid-template-columns:150px minmax(0,1fr) 90px;gap:10px;align-items:center;margin:10px 0}
+.srow span{font-size:13.5px;font-weight:600}
+.srow b{font-family:Lato,sans-serif;text-align:right;white-space:nowrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+table.bd{width:100%;border-collapse:collapse;font-size:14px}
+table.bd th{font-size:12px;color:var(--mute);text-align:left;font-weight:600;padding:6px 8px;border-bottom:1.5px solid var(--line)}
+table.bd td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.bd td:last-child,table.bd th:last-child{text-align:right;white-space:nowrap;font-family:Lato,sans-serif}
+table.bd tr.tot td{font-weight:700;border-bottom:0}
+table.bd .f{color:var(--mute);font-size:12.5px}
+details{border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+details summary{cursor:pointer;padding:14px 16px;font:600 15px Lato,sans-serif;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details summary::after{content:'+';color:var(--acc);font-size:20px;line-height:1}
+details[open] summary::after{content:'–'}
+details .in{padding:0 16px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+details .in h4{margin:0 0 4px;font:600 13px Lato,sans-serif}
+details .in ul{margin:0;padding-left:18px;font-size:13.5px}
+.opt{border:1.5px solid var(--line);border-radius:12px;padding:16px;background:var(--card);text-align:left;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.opt b{font:600 16px Lato,sans-serif}
+.opt span{font-size:13.5px;color:var(--mute)}
+.opt[aria-pressed=true]{border-color:var(--acc);background:var(--accsoft)}
+.opt .ic{width:36px;height:36px;border-radius:10px;background:var(--accsoft);display:grid;place-items:center;color:var(--acc);font:700 16px Lato,sans-serif}
+.opt[aria-pressed=true] .ic{background:var(--grad);color:#fff}
+.events{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ev{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);text-align:left;min-height:66px}
+.ev b{display:block;font-family:Lato,sans-serif;font-size:14px;font-weight:600}
+.ev small{color:var(--mute)}
+.ev[aria-pressed=true]{border-color:var(--acc);background:var(--accsoft)}
+.ba{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);font-size:14px}
+.ba>div{padding:8px 10px;border-bottom:1px solid var(--line)}
+.ba .h{font-size:12px;color:var(--mute);font-weight:600}
+.ba .v{text-align:right;font-family:Lato,sans-serif;white-space:nowrap}
+.ba .up{color:var(--red)}
+.chg{margin:0;padding-left:18px;font-size:14px}
+.phone{max-width:350px;margin:0 auto;border:10px solid var(--ink);border-radius:36px;padding:16px 14px;background:var(--card);min-height:540px}
+.phone .ph{font:600 12.5px Lato,sans-serif;color:var(--mute);text-align:center;margin-bottom:10px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink);margin:0}
+.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--grn)}
+.track{display:grid;gap:7px;margin-top:10px}
+.track div{display:flex;gap:10px;align-items:center;font-size:13.5px;padding:8px 10px;border-radius:10px;background:var(--soft);opacity:.45;transition:opacity .3s}
+.track div.on{opacity:1;background:var(--grnsoft)}
+.track div i{width:20px;height:20px;border-radius:50%;background:var(--line);flex:none}
+.track div.on i{background:var(--grn)}
+.esc{display:grid;gap:6px;counter-reset:e;margin:0;padding:0;list-style:none}
+.esc li{counter-increment:e;display:flex;gap:10px;font-size:13.5px;align-items:flex-start}
+.esc li::before{content:counter(e);flex:none;width:22px;height:22px;border-radius:50%;background:var(--accsoft);color:var(--acc);font:700 12px/22px Lato,sans-serif;text-align:center}
+.prio{display:grid;gap:8px}
+.pr{display:grid;grid-template-columns:auto minmax(0,1fr) 130px auto;gap:10px;align-items:center;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+.pr.off{opacity:.5}
+.pr .mv{display:flex;gap:4px}
+.pr .mv button{min-height:34px;min-width:34px;padding:4px 8px}
+.pr b{font:600 14px Lato,sans-serif;display:block}
+.pr small{color:var(--mute);font-size:12.5px}
+.pr input[type=checkbox]{width:22px;height:22px}
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.plan div{background:var(--soft);border-radius:10px;padding:12px}
+.plan b{font-family:Lato,sans-serif;display:block;margin-bottom:6px}
+.plan ul{margin:0;padding-left:18px;font-size:13.5px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1.5px solid var(--line);background:var(--card);font-size:13.5px}
+.seg button[aria-pressed=true]{border-color:var(--acc);background:var(--accsoft);font-weight:600}
+.eco{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;align-items:stretch;position:relative}
+.eco .st{position:relative;padding:0 10px}
+.eco .bx{border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:14px;height:100%}
+.eco .bx.fs{border-color:var(--acc);background:var(--accsoft)}
+.eco .bx small{display:block;font:600 11px Lato,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.eco .bx b{display:block;font:600 16px Lato,sans-serif;margin:4px 0 6px}
+.eco .bx p{margin:0;font-size:13px;color:var(--mute)}
+.eco .st:not(:last-child)::after{content:'';position:absolute;right:-7px;top:50%;width:14px;height:14px;border-top:2.5px solid var(--acc);border-right:2.5px solid var(--acc);transform:translateY(-50%) rotate(45deg);z-index:1}
+.human{margin:14px 10px 0;border:1.5px dashed var(--grn);border-radius:12px;padding:12px 14px;background:var(--grnsoft);font-size:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.human b{font-family:Lato,sans-serif}
+.ok{background:var(--grnsoft);color:var(--grn);border-radius:12px;padding:10px 12px;font-size:14px}
+#tour{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--navy);border-top:4px solid var(--pink);color:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 12px 30px rgba(0,0,0,.3);display:none;z-index:9}
+#tour.on{display:block}
+#tour .tc{font-size:15px;margin:6px 0 10px}
+#tour .tb{display:flex;gap:8px;justify-content:space-between;align-items:center}
+#tour .tb div{display:flex;gap:8px}
+#tour button{background:rgba(255,255,255,.14);color:#fff}
+#tour button.pri{background:var(--grad);color:#fff}
+#tour .dots{font:600 12px Lato,sans-serif;opacity:.75;display:flex;justify-content:space-between}
+#tour .tbar{height:4px;border-radius:2px;background:rgba(255,255,255,.2);margin-top:6px;overflow:hidden}
+#tour .tbar i{display:block;height:100%;background:#fff;transition:width .3s}
+.flash{animation:fl 1.1s ease}
+@keyframes fl{0%{box-shadow:0 0 0 0 rgba(217,33,87,.4)}100%{box-shadow:0 0 0 16px rgba(217,33,87,0)}}
+footer{border-top:1.5px solid var(--line);padding:16px 0 40px;font-size:13px;color:var(--mute)}
+footer p{margin:0 0 8px}
+@media(min-width:1100px){#tour{left:auto;right:20px;transform:none;width:430px}}
+@media(max-width:1000px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles .gap{grid-column:1/-1}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.sum .c{grid-column:1/-1}.eco{grid-template-columns:1fr;gap:18px}.eco .st:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-14px;transform:translateX(-50%) rotate(135deg)}}
+@media(max-width:900px){.two,.hero,.three{grid-template-columns:1fr}nav.steps{grid-template-columns:1fr 1fr}.plan{grid-template-columns:1fr}.events{grid-template-columns:1fr 1fr}details .in{grid-template-columns:1fr}}
+@media(max-width:640px){nav.steps{display:flex;overflow-x:auto;gap:8px;scroll-snap-type:x mandatory;padding-bottom:10px}nav.steps .pillar{flex:none;scroll-snap-align:start}nav.steps .pillar div{flex-wrap:nowrap}nav.steps .pillar button{flex:none;white-space:nowrap}.r3{grid-template-columns:1fr!important}.lastgrid>div:last-child{position:static}#map{height:400px}.sum b{font-size:18px}.tile b{font-size:19px}.events{grid-template-columns:1fr}
+ .task{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);row-gap:6px}.task>span:nth-child(2){grid-column:2/-1}.task .ti:nth-of-type(1){grid-column:2}.task .tm{grid-column:2/-1;text-align:left}.ti small{display:block}.task.h{display:none}
+ .srow{grid-template-columns:1fr 80px}.srow .stack{grid-column:1/-1;grid-row:2}.pr{grid-template-columns:auto minmax(0,1fr) auto}.pr input[type=number]{grid-column:2/-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap top">
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3l12 4v9c0 8-5.5 13-12 15C10.5 29 5 24 5 16V7z" fill="#fff"/><circle cx="12.5" cy="15" r="2.6" fill="#2a2076"/><circle cx="21.5" cy="15" r="2.6" fill="#2a2076"/><circle cx="17" cy="21.5" r="2.2" fill="#d92157"/></svg><div><b>FAMILYSHIELD 360°</b><br><small>Family protection intelligence for every policyholder</small></div></div>
+  <div class="acts"><button class="pri" id="bTour">Jury demo (about 75 seconds)</button><button id="bOwn">Map my own family</button><button id="bReset">Reset demo</button></div>
+ </div>
+ <div class="concept">Student concept by Team SCC, DMS IIT Delhi, for SBI Life IdeationX 3.0. Styled to fit SBI Life's look; not an SBI Life product or service. People and amounts are fictional and editable. Nothing you enter is stored or sent.</div>
+</header>
+<div class="wrap">
+ <nav class="steps" id="steps" aria-label="Journey"></nav>
+ <div class="sum" id="sum"></div>
+ <main id="main"></main>
+</div>
+<div id="tour" role="dialog" aria-live="polite" aria-label="Jury demo"><div class="dots"><span id="tDots"></span><span id="tTime"></span></div><div class="tbar"><i id="tBar"></i></div><div class="tc" id="tCap"></div><div class="tb"><button id="tExit">Exit demo</button><div><button id="tBack">Back</button><button class="pri" id="tNext">Next</button></div></div></div>
+<footer><div class="wrap">
+ <p><b>Your information is yours.</b> Family details and financial responsibilities should only be shared with appropriate consent. This prototype collects no personal data, performs no identity verification, submits no claims and shares nothing with nominees, advisors or SBI Life. Everything runs in your browser and is cleared when you close or reset it.</p>
+ <p><b>How the numbers work.</b> Indicative requirement = for each dependant, monthly support × 12 × years still needed × your share; plus the outstanding balance of each loan × your share (EMIs are not added again); plus other responsibilities × your share; plus a 6-month transition buffer of monthly support. It is a simple sum in today's rupees: it does not model inflation, investment returns, taxes, income growth, savings or assets. CAREVALUE is an indicative replacement cost (hours × local hourly cost), shown separately and never added to the requirement.</p>
+ <p>All figures are illustrative estimates for discussion. They are not financial advice, a recommendation, a premium quote, an eligibility or underwriting decision, or an official insurance decision. Product names (YONO 2.0, Smart Care, Smart Shield Plus) are used only to describe a conceptual integration; this prototype has no connection to any SBI or SBI Life system.</p>
+</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const L=1e5;
+const fmt=n=>{n=Math.max(0,Math.round(n));if(n>=1e7)return'₹'+(n/1e7).toFixed(2).replace(/\.?0+$/,'')+' Cr';if(n>=L)return'₹'+(n/L).toFixed(1).replace(/\.0$/,'')+' L';return'₹'+n.toLocaleString('en-IN')};
+const fr=n=>'₹'+Math.max(0,Math.round(n)).toLocaleString('en-IN');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const up5=n=>Math.ceil(n/(5*L))*5*L;
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+const STEPS=[
+ {p:'Pillar 1 · Understand & protect',items:[['care','1','CAREVALUE'],['map','2','Dependency Map'],['gap','3','Protection gap'],['options','4','Options']]},
+ {p:'Pillar 2 · Adapt & prepare',items:[['life','5','LIFE GAP'],['last','6','LAST MILE']]},
+ {p:'Pillar 3 · Sustain',items:[['beyond','7','Beyond the Cheque']]},
+ {p:'How it fits',items:[['eco','◆','SBI Life ecosystem']]}];
+const CHECKUP=['care','map','gap'];
+
+// kinds: money = monthly support; loan = own loan with EMI; shared = co-signed / shared liability; lump = other responsibility
+const KIND={
+ parents:{label:'Parents',type:'money',m:8000,y:15,col:'#2a2076'},
+ sibling:{label:'Sibling',type:'money',m:5000,y:4,col:'#5b4fc9'},
+ grand:{label:'Grandparent',type:'money',m:3000,y:8,col:'#0e8a8a'},
+ partner:{label:'Spouse or partner',type:'money',m:10000,y:10,col:'#b2618f'},
+ child:{label:'Child',type:'money',m:10000,y:21,col:'#d92157'},
+ dep:{label:'Other dependant',type:'money',m:4000,y:5,col:'#6b6c7e'},
+ loan:{label:'Loan or EMI',type:'loan',amt:300000,emi:6000,col:'#611961'},
+ shared:{label:'Shared loan (co-signed)',type:'shared',amt:400000,emi:8000,sh:50,col:'#c90c0f'},
+ resp:{label:'Other responsibility',type:'lump',amt:100000,col:'#828f95'}};
+const GROUPS=[['money','Monthly family support'],['loan','Loan and EMI obligations'],['shared','Shared liabilities'],['lump','Other financial responsibilities']];
+const CATCOL={money:'#2a2076',loan:'#611961',shared:'#b2618f',lump:'#828f95',buffer:'#a9a6d6'};
+
+const aarav=()=>[
+ {id:'p1',kind:'parents',type:'money',name:'Mummy & Papa',note:'Monthly household support',m:8000,y:15,sh:100},
+ {id:'p2',kind:'sibling',type:'money',name:'Riya, sister',note:'College fees and hostel',m:5000,y:4,sh:100},
+ {id:'p3',kind:'loan',type:'loan',name:'Education loan',note:'In Aarav\'s name; Papa is co-signer',amt:400000,emi:7000,sh:100},
+ {id:'p4',kind:'shared',type:'shared',name:'Home-repair loan',note:'Papa\'s loan; Aarav co-signed and pays half',amt:300000,emi:6000,sh:50}];
+const careTasks=()=>[
+ {id:'t1',on:true,name:'Cooking and household management',hrs:21,rate:100,y:10},
+ {id:'t2',on:true,name:'Cleaning and laundry',hrs:10,rate:80,y:10},
+ {id:'t3',on:false,name:'Childcare',hrs:0,rate:90,y:0},
+ {id:'t4',on:true,name:'Eldercare for Dadi',hrs:14,rate:120,y:8},
+ {id:'t5',on:true,name:'Healthcare assistance (medicines, visits)',hrs:3,rate:150,y:8},
+ {id:'t6',on:false,name:'Other caregiving',hrs:0,rate:100,y:0}];
+const PRIOS=[
+ ['immediate','Immediate household expenses','Rent, groceries, bills for the first months'],
+ ['liab','Outstanding liabilities','Loans the family wants to close or keep paying'],
+ ['edu','Education requirements','Fees for children or siblings'],
+ ['health','Healthcare expenses','Ongoing treatment or medicines'],
+ ['medium','Medium-term needs','Next 1 to 5 years: a move, a wedding, a vehicle'],
+ ['long','Long-term financial stability','Regular income and an emergency reserve']];
+
+const fresh=()=>({view:'home',own:false,people:aarav(),sel:'p4',
+ care:{who:'Sunita (Aarav\'s mother)',tasks:careTasks()},
+ cover:{grp:1000000,grpOn:true,ind:0},why:false,ev:{},opt:null,
+ review:{last:'never',nomUpd:false},adv:{consent:false,lang:'Hindi',sent:false},
+ invite:{sent:false,accepted:false,shareSA:false},checks:{c1:true,c2:false,c3:false,c4:false,c5:false},claim:0,help:false,
+ after:{amt:2500000,prio:PRIOS.map(p=>({id:p[0],on:true,amt:0})),support:'checklist',ref:false},tour:-1});
+let S=fresh();
+
+// ---------- core maths (kept in one place so every screen agrees)
+const sh=p=>Math.max(0,Math.min(100,+p.sh||0))/100;
+const isM=p=>p.type==='money';
+const isLoan=p=>p.type==='loan'||p.type==='shared';
+const mSupport=ps=>ps.filter(isM).reduce((a,p)=>a+(+p.m||0)*sh(p),0);
+const mEMI=ps=>ps.filter(isLoan).reduce((a,p)=>a+(+p.emi||0)*sh(p),0);
+function reqItems(ps){const out=[];
+ ps.forEach(p=>{const s=Math.round(sh(p)*100);
+  if(isM(p))out.push({cat:'money',p,label:p.name,f:`${fr(p.m)} × 12 × ${p.y} yrs × ${s}%`,v:(+p.m||0)*12*(+p.y||0)*sh(p)});
+  else if(isLoan(p))out.push({cat:p.type,p,label:p.name,f:`${fr(p.amt)} outstanding × ${s}% (EMI ${fr(p.emi)} not added again)`,v:(+p.amt||0)*sh(p)});
+  else out.push({cat:'lump',p,label:p.name,f:`${fr(p.amt)} × ${s}%`,v:(+p.amt||0)*sh(p)})});
+ const ms=mSupport(ps);if(ms>0)out.push({cat:'buffer',label:'Transition buffer',f:`6 months × ${fr(ms)} monthly support`,v:ms*6});
+ return out}
+const need=ps=>reqItems(ps).reduce((a,i)=>a+i.v,0);
+const liab=ps=>ps.filter(p=>!isM(p)).reduce((a,p)=>a+(+p.amt||0)*sh(p),0);
+const covCounted=()=>(S.cover.grpOn?+S.cover.grp||0:0)+(+S.cover.ind||0);
+const gapOf=ps=>Math.max(0,need(ps)-covCounted());
+const tM=t=>t.on?Math.round((+t.hrs||0)*52/12*(+t.rate||0)/10)*10:0;
+const careM=()=>S.care.tasks.reduce((a,t)=>a+tM(t),0);
+const careV=()=>S.care.tasks.reduce((a,t)=>a+tM(t)*12*(+t.y||0),0);
+const cName=()=>S.care.who.split(' (')[0];
+const who=()=>S.own?'you':'Aarav';
+const Who=()=>S.own?'You':'Aarav';
+
+// ---------- small UI pieces
+const insight=(n,txt)=>`<div class="insight"><div class="n">${n}</div><p>${txt}<small>Team SCC exploratory survey, 100 respondents, Dec 2026. Not nationally representative.</small></p></div>`;
+const ico={
+ cook:'<path d="M4 11h16v2a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4v4M12 3v5M15 4v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ care:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="2"/>',
+ fees:'<path d="M3 9l9-5 9 5-9 5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 11v5c3 2 7 2 10 0v-5" fill="none" stroke="currentColor" stroke-width="2"/>',
+ loan:'<rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18" stroke="currentColor" stroke-width="2"/>',
+ home:'<path d="M4 11l8-7 8 7v9H4z" fill="none" stroke="currentColor" stroke-width="2"/>'};
+const icon=(k,c='var(--acc)')=>`<svg width="22" height="22" viewBox="0 0 24 24" style="color:${c}" aria-hidden="true">${ico[k]}</svg>`;
+function checkupBar(){const i=CHECKUP.indexOf(S.view);if(i<0)return'';
+ return`<div class="checkup"><b>Family Protection Check-up · step ${i+1} of 3</b><div class="prog">${['Care at home','Who relies on '+who(),'Protection picture'].map((t,j)=>`<div class="${j<=i?'on':''}"><i></i>${t}</div>`).join('')}</div></div>`}
+
+// ---------- nav + summary
+function nav(){
+ $('steps').innerHTML=STEPS.map(g=>`<div class="pillar"><span>${g.p}</span><div>${g.items.map(([v,n,l])=>`<button data-v="${v}" aria-current="${S.view===v}"><i>${n}</i>${l}</button>`).join('')}</div></div>`).join('');
+ const ps=S.people;
+ $('sum').style.display=S.view==='home'?'none':'';
+ $('sum').innerHTML=`<div><span>Monthly responsibilities</span><b>${fmt(mSupport(ps)+mEMI(ps))}/mo</b></div><div><span>Indicative requirement</span><b>${fmt(need(ps))}</b></div><div><span>Existing cover counted</span><b>${fmt(covCounted())}</b></div><div class="g"><span>Indicative gap</span><b>${fmt(gapOf(ps))}</b></div><div class="c"><span>Care contribution (separate)</span><b>${fmt(careM())}/mo</b></div>`;
+}
+// ---------- views
+const V={};
+V.home=()=>`<section class="hero">
+ <div><div class="eyebrow">Family Protection Check-up</div>
+ <h1>Your family's security is built on <em>more than income.</em></h1>
+ <p>Some contributions don't appear in a salary slip. But what would happen if they were suddenly missing?</p>
+ <div class="cta"><button class="pri" data-go="care">Start your Family Protection Check-up</button><button class="ghost" id="bOwn2">Map my own family</button></div>
+ <div class="prog">${['Care at home','Who relies on you','Your protection picture'].map((t,i)=>`<div class="${i===0?'on':''}"><i></i>${i+1}. ${t}</div>`).join('')}</div>
+ <p class="note" style="margin-top:8px">Three quick steps, about 3 minutes. Demo family: Aarav, 24, his parents, his sister Riya, and his mother Sunita, who runs the home.</p>
+ <div class="privacy" style="margin-top:14px"><b>Your information is yours.</b> Family details and financial responsibilities should only be shared with appropriate consent. Nothing here is stored or sent.</div></div>
+ <div class="card" style="display:grid;gap:12px"><h3>What a salary slip never shows</h3>
+ <ul class="slip">
+  <li>${icon('cook')}A parent who cooks and runs the home every day</li>
+  <li>${icon('care','var(--grn)')}Someone who looks after a grandparent's health</li>
+  <li>${icon('fees')}A sibling's fees that you quietly help with</li>
+  <li>${icon('loan','var(--amb)')}A family loan you co-signed</li></ul>
+ ${insight('91/100','reported unpaid household or caregiving responsibilities in their family.')}
+ <p class="note" style="margin:0">One family · three pillars · five capabilities: CAREVALUE, Dependency Map, LIFE GAP, LAST MILE and Beyond the Cheque.</p></div></section>`;
+
+V.care=()=>{const m=careM();return`${checkupBar()}<div class="two">
+ <div class="card"><div class="eyebrow">CAREVALUE</div><h2>The care that keeps a home running</h2>
+ <p class="lede">${S.own?'Think of the person who runs your home or cares for someone in your family.':'Sunita, Aarav\'s mother, earns no salary. Her work at home still holds the family up.'} Estimate the hours each week and what it would cost to arrange that help locally.</p>
+ <label for="cWho">Whose care are we estimating?</label><input type="text" id="cWho" value="${esc(S.care.who)}" style="max-width:340px">
+ <div class="task h" style="margin-top:12px"><span></span><span>Responsibility</span><span>Hours / week</span><span>₹ per hour</span><span>For years</span><span style="text-align:right">Per month</span></div>
+ ${S.care.tasks.map(t=>`<div class="task ${t.on?'':'off'}"><input type="checkbox" data-tk="${t.id}" ${t.on?'checked':''} aria-label="Include ${esc(t.name)}"><span>${esc(t.name)}</span>
+  <label class="ti"><small>Hrs / week</small><input type="number" data-th="${t.id}" min="0" max="112" value="${t.hrs}" aria-label="Hours per week for ${esc(t.name)}"></label>
+  <label class="ti"><small>₹ per hour</small><input type="number" data-tr="${t.id}" min="0" max="2000" step="10" value="${t.rate}" aria-label="Replacement cost per hour for ${esc(t.name)}"></label>
+  <label class="ti"><small>Years</small><input type="number" data-ty="${t.id}" min="0" max="30" value="${t.y}" aria-label="Years needed for ${esc(t.name)}"></label>
+  <span class="tm">${t.on?fr(tM(t)):'—'}</span></div>`).join('')}
+ <p class="note" style="margin-top:10px">Monthly cost = hours per week × 52 ÷ 12 × local hourly cost. Edit any number.</p></div>
+ <div class="card" style="display:grid;gap:12px;align-content:start"><h3>Indicative replacement cost</h3>
+ <div class="row" style="margin:0"><div><span class="note">Per month</span><div class="big g">${fmt(m)}</div></div><div><span class="note">Per year</span><div class="big g">${fmt(m*12)}</div></div></div>
+ <div class="kv"><span>Over the years selected</span><b style="color:var(--grn)">${fmt(careV())}</b></div>
+ <div class="disc"><b>What this is, and isn't.</b> An indicative replacement-cost estimate to help a family see a contribution that is easy to overlook. It is not actual earnings, not an insurance valuation and not an underwriting or eligibility decision.</div>
+ <div class="kv"><span>How it is used</span><b style="white-space:normal;font-size:13.5px">Shown beside the family map. Never added to ${who()}'s financial requirement.</b></div>
+ ${insight('38/100','chose CAREVALUE as the single most valuable service in our survey.')}
+ <button class="pri" data-go="map">Next: who relies on ${who()}</button></div></div>`};
+
+V.map=()=>{const sel=S.people.find(p=>p.id===S.sel);const ps=S.people;return`${checkupBar()}<div class="two">
+ <div class="card"><div class="eyebrow">Dependency Map</div><h2>${S.own?'Who relies on you?':'Who relies on Aarav?'}</h2><p class="lede">Tap anyone to edit what they rely on and ${who()}'s share. Add people and obligations below.</p>
+ <svg id="map" role="img" aria-label="Dependency map"></svg>
+ <div class="legend" style="margin:4px 0 10px"><span><i style="background:#2a2076"></i>Financial reliance (thicker = more per month)</span><span><i style="background:var(--grn)"></i>Care contribution, valued separately</span></div>
+ <div class="chips">${Object.entries(KIND).map(([k,v])=>`<button data-add="${k}">+ ${v.label}</button>`).join('')}</div></div>
+ <div class="card" style="display:grid;gap:12px;align-content:start">${sel?editor(sel):`<h3>Start ${S.own?'your':'the'} map</h3><p class="lede" style="margin:0">Add the people and obligations that depend on ${who()}'s income. It takes under a minute.</p>`}
+ <div><h3 style="margin-bottom:4px">Responsibilities by type</h3>
+ ${GROUPS.map(([t,l])=>{const g=ps.filter(p=>p.type===t);const v=t==='money'?`${fr(mSupport(g))}/mo`:t==='lump'?fmt(g.reduce((a,p)=>a+(+p.amt||0)*sh(p),0)):`${fmt(g.reduce((a,p)=>a+(+p.amt||0)*sh(p),0))} · EMI ${fr(mEMI(g))}`;return`<div class="kv"><span>${l}${g.length?` <span class="note">(${g.length})</span>`:''}</span><b>${g.length?v:'—'}</b></div>`}).join('')}
+ <div class="kv" style="border-bottom:0"><span style="color:var(--grn)">Care contribution: ${esc(cName())}</span><b style="color:var(--grn)">${fmt(careM())}/mo</b></div>
+ <p class="note" style="margin:4px 0 0">Care is linked here so the whole family is visible, but its value is calculated separately and never mixed into the financial requirement.</p></div>
+ <button class="pri" data-go="gap">Next: see ${S.own?'your':'Aarav\'s'} protection picture</button></div></div>`};
+function editor(p){const k=KIND[p.kind]||KIND.dep;const s=Math.round(sh(p)*100);const share=`<label for="eSh">${who()==='you'?'Your':'Aarav\'s'} share of this responsibility: <b id="eShv">${s}%</b></label><input type="range" id="eSh" min="0" max="100" step="10" value="${s}">`;
+ return`<div><h3>${esc(p.name)} <span class="tag">${k.label}</span></h3>${p.note?`<p class="note" style="margin:0 0 6px">${esc(p.note)}</p>`:''}
+ <label for="eName">Name</label><input type="text" id="eName" value="${esc(p.name)}">
+ ${isM(p)?`<div class="row"><div><label for="eM">Monthly support (₹)</label><input type="number" id="eM" min="0" step="500" value="${p.m}"></div><div><label for="eY">For how many more years</label><input type="number" id="eY" min="0" max="40" value="${p.y}"></div></div>${share}
+ <div class="kv"><span>Counts in requirement</span><b>${fmt(p.m*12*p.y*sh(p))}</b></div>`
+ :isLoan(p)?`<div class="row"><div><label for="eA">Outstanding balance (₹)</label><input type="number" id="eA" min="0" step="10000" value="${p.amt}"></div><div><label for="eE">Monthly EMI (₹)</label><input type="number" id="eE" min="0" step="500" value="${p.emi}"></div></div>${share}
+ <div class="kv"><span>Counts in requirement (balance × share)</span><b>${fmt(p.amt*sh(p))}</b></div><p class="note" style="margin:4px 0 0">The EMI shows in monthly responsibilities only. It is not added again, because the balance already covers future EMIs.</p>`
+ :`<div class="row"><div><label for="eA">Amount (₹)</label><input type="number" id="eA" min="0" step="10000" value="${p.amt}"></div><div></div></div>${share}<div class="kv"><span>Counts in requirement</span><b>${fmt(p.amt*sh(p))}</b></div>`}
+ <button class="ghost" data-del="${p.id}" style="margin-top:10px">Remove</button></div>`}
+function drawMap(){const svg=$('map');if(!svg)return;const W=svg.clientWidth||600,H=svg.clientHeight||450,cx=W/2,cy=H/2;
+ const nodes=S.people.slice();const cm=careM();if(cm>0)nodes.push({id:'carer',kind:'carer',name:S.care.who.split(' (')[0]});
+ const R=Math.min(W*0.36,H*0.37);let s='';const nw=Math.min(158,W*0.31),nh=58;
+ nodes.forEach((p,i)=>{const a=-Math.PI/2+i*2*Math.PI/Math.max(nodes.length,1);p._x=cx+R*1.14*Math.cos(a);p._y=cy+R*Math.sin(a);
+  if(p.kind==='carer'){s+=`<line x1="${p._x}" y1="${p._y}" x2="${cx}" y2="${cy}" stroke="#2f7d10" stroke-width="3" stroke-dasharray="9 6" stroke-linecap="round"/>`;return}
+  const val=isM(p)?(+p.m||0)*sh(p):isLoan(p)?(+p.emi||0)*sh(p):(+p.amt||0)*sh(p)/60;const w=Math.max(1.5,Math.min(8,val/1800));
+  s+=`<line x1="${cx}" y1="${cy}" x2="${p._x}" y2="${p._y}" stroke="${(KIND[p.kind]||KIND.dep).col}" stroke-opacity=".75" stroke-width="${w}" stroke-dasharray="2 7" stroke-linecap="round"/>`});
+ nodes.forEach(p=>{const car=p.kind==='carer';const col=car?'#2f7d10':(KIND[p.kind]||KIND.dep).col;const sel=p.id===S.sel;const x=Math.min(Math.max(p._x-nw/2,4),W-nw-4),y=Math.min(Math.max(p._y-nh/2,4),H-nh-4);
+  const sub=car?`care ${fmt(cm)}/mo`:isM(p)?`${fmt(p.m)}/mo · ${p.y} yrs`:`${fmt(p.amt)} · ${Math.round(sh(p)*100)}% ${S.own?'yours':'his'}`;
+  s+=`<g class="node${sel?' sel':''}" data-sel="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}"><rect x="${x}" y="${y}" width="${nw}" height="${nh}" rx="14" fill="var(--card)" stroke="${col}" stroke-width="${sel?3:1.5}" ${car?'stroke-dasharray="6 4"':''}/><circle cx="${x+22}" cy="${y+nh/2}" r="13" fill="${col}"/><text x="${x+22}" y="${y+nh/2+4}" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">${car?'♥':esc(p.name.trim().charAt(0).toUpperCase()||'?')}</text><text x="${x+42}" y="${y+24}" font-size="12.5" font-weight="600" fill="var(--ink)">${esc(p.name.length>16?p.name.slice(0,15)+'…':p.name)}</text><text x="${x+42}" y="${y+42}" font-size="11.5" font-weight="700" fill="${col}">${sub}</text></g>`});
+ s+=`<defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#d92157"/><stop offset="1" stop-color="#2a2076"/></linearGradient></defs><circle cx="${cx}" cy="${cy}" r="54" fill="url(#cg)" opacity=".25"/><circle cx="${cx}" cy="${cy}" r="50" fill="#2a2076"/><text x="${cx}" y="${cy-5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${S.own?'You':'Aarav, 24'}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="11.5" fill="#d6d3f0">${fmt(mSupport(S.people)+mEMI(S.people))}/mo</text>`;
+ if(!S.people.length)s+=`<text x="${cx}" y="${cy+84}" text-anchor="middle" font-size="14" fill="var(--mute)">Add people with the buttons below</text>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s}
+
+V.gap=()=>{const ps=S.people,it=reqItems(ps),n=need(ps),grp=S.cover.grpOn?+S.cover.grp||0:0,ind=+S.cover.ind||0,g=Math.max(0,n-grp-ind),li=liab(ps);const sc=Math.max(n,grp+ind,1);
+ const cats=['money','loan','shared','lump','buffer'].map(c=>[c,it.filter(i=>i.cat===c).reduce((a,i)=>a+i.v,0)]).filter(x=>x[1]>0);
+ const cn={money:'Family support',loan:'Loans',shared:'Shared liabilities',lump:'Other responsibilities',buffer:'Transition buffer'};
+ const deps=ps.filter(isM);
+ return`${checkupBar()}<div class="card"><div class="eyebrow">Protection gap</div><h2>${S.own?'Your':'Aarav\'s'} indicative protection picture</h2>
+ <p class="lede">${S.own?'':'Aarav is 24 and single. A view that only counts a spouse and children would count no dependants. '}Here is what actually depends on ${who()}, against the cover ${S.own?'you have':'he has'} today.</p>
+ <div class="tiles">
+  <div class="tile key"><span>Estimated requirement</span><b>${fmt(n)}</b><small>${deps.length} dependant${deps.length===1?'':'s'}, ${ps.filter(p=>!isM(p)).length} obligation${ps.filter(p=>!isM(p)).length===1?'':'s'}</small></div>
+  <div class="tile"><span>Employer group cover</span><b style="${S.cover.grpOn?'':'text-decoration:line-through;color:var(--mute)'}">${fmt(+S.cover.grp||0)}</b><small>${S.cover.grpOn?'Counted while employed':'Not counted: job change'}</small></div>
+  <div class="tile"><span>Individual life cover</span><b>${fmt(ind)}</b><small>${ind?'Own policy, stays with '+who():'None recorded'}</small></div>
+  <div class="tile"><span>Identified liabilities</span><b>${fmt(li)}</b><small>Balances × share, included above</small></div>
+  <div class="tile gap"><span>Indicative protection gap</span><b>${fmt(g)}</b><small>Requirement − cover counted</small></div></div>
+ <div style="margin-top:16px">
+  <div class="srow"><span>Requirement</span><div class="stack">${cats.map(([c,v])=>`<i style="width:${v/sc*100}%;background:${CATCOL[c]}" title="${cn[c]}: ${fmt(v)}"></i>`).join('')}</div><b>${fmt(n)}</b></div>
+  <div class="srow"><span>Cover + gap</span><div class="stack"><i style="width:${grp/sc*100}%;background:#a9a6d6" title="Employer group cover"></i><i style="width:${ind/sc*100}%;background:#58215f" title="Individual cover"></i><i class="hatch" style="width:${g/sc*100}%" title="Indicative gap"></i></div><b style="color:var(--red)">${fmt(g)} gap</b></div>
+  <div class="legend">${cats.map(([c])=>`<span><i style="background:${CATCOL[c]}"></i>${cn[c]}</span>`).join('')}<span><i style="background:#a9a6d6"></i>Employer group cover</span><span><i style="background:#58215f"></i>Individual cover</span><span><i style="background:repeating-linear-gradient(135deg,var(--red) 0 3px,var(--redsoft) 3px 6px)"></i>Indicative gap</span></div></div>
+ <div class="row r3" style="margin-top:16px;align-items:end">
+  <div><label for="cGrp">Employer group cover (₹)</label><input type="number" id="cGrp" min="0" step="100000" value="${S.cover.grp}"></div>
+  <div><label for="cInd">Individual life cover (₹)</label><input type="number" id="cInd" min="0" step="100000" value="${S.cover.ind}"></div>
+  <label class="check" style="border:0;padding-bottom:10px"><input type="checkbox" id="empT" ${S.cover.grpOn?'':'checked'}><span>${S.own?'I change':'He changes'} jobs</span></label></div>
+ <p class="note" style="margin:4px 0 0">Employer group cover usually depends on continued employment and the group policy's terms. It may end or change when ${who()} ${S.own?'leave':'leaves'} the job.</p></div>
+ <div class="two"><div class="card"><h3>How the requirement is calculated</h3>
+ <table class="bd"><thead><tr><th>Item</th><th>Calculation</th><th>Amount</th></tr></thead><tbody>
+ ${it.map(i=>`<tr><td>${esc(i.label)}</td><td class="f">${i.f}</td><td>${fmt(i.v)}</td></tr>`).join('')}
+ <tr class="tot"><td>Estimated requirement</td><td></td><td>${fmt(n)}</td></tr></tbody></table>
+ ${n>0?`<div class="disc" style="margin-top:12px"><b>Illustrative rounded requirement: ${fmt(up5(n))}</b> (rounded up to the nearest ₹5 lakh to make a conversation easier). It is not a recommendation, a product quote or an approved sum assured.</div>`:''}</div>
+ <div class="card" style="display:grid;gap:12px;align-content:start"><h3>Shown separately: care at home</h3>
+ <div class="kv"><span>${esc(cName())}'s indicative care replacement cost</span><b style="color:var(--grn)">${fmt(careM())}/mo</b></div>
+ <p class="note" style="margin:0">A different kind of exposure: it measures household help the family would need to arrange, not income ${who()} provides. So it is not added to the requirement above.</p>
+ ${insight('51/100','have life insurance but are unsure it is enough, or have not reviewed it recently.')}
+ <button class="pri grad" data-go="options">Next: explore protection options</button></div></div>
+ <details ${S.why?'open':''} id="why"><summary>Why are we showing this gap?</summary><div class="in">
+  <div><h4>Dependants considered</h4><ul>${deps.length?deps.map(p=>`<li>${esc(p.name)}: ${fr(p.m)}/mo × ${Math.round(sh(p)*100)}% for ${p.y} yrs</li>`).join(''):'<li>None added</li>'}</ul></div>
+  <div><h4>Monthly responsibilities</h4><ul><li>Family support: ${fr(mSupport(ps))}/mo</li><li>EMIs (your share): ${fr(mEMI(ps))}/mo, shown for context; balances are used instead</li></ul></div>
+  <div><h4>Duration considered</h4><ul><li>Each dependant's own number of years</li><li>Plus a 6-month transition buffer</li></ul></div>
+  <div><h4>Liabilities included</h4><ul>${ps.filter(p=>!isM(p)).map(p=>`<li>${esc(p.name)}: ${fmt(p.amt)} × ${Math.round(sh(p)*100)}%</li>`).join('')||'<li>None added</li>'}</ul></div>
+  <div><h4>Existing cover considered</h4><ul><li>Employer group cover: ${S.cover.grpOn?fmt(S.cover.grp):'not counted (job change)'}</li><li>Individual life cover: ${fmt(ind)}</li></ul></div>
+  <div><h4>Assumptions and exclusions</h4><ul><li>Today's rupees, simple sum: no inflation, investment returns, taxes or income growth modelled</li><li>Savings, assets and other insurance not counted</li><li>Care value excluded (shown separately)</li><li>An estimate for discussion, not advice or an insurance decision</li></ul></div></div></details>`};
+V.options=()=>{const ps=S.people,n=need(ps),g=gapOf(ps),o=S.opt;
+ const OPTS=[['explore','1','Explore individual life protection','See the kinds of protection people consider for a family like this one.'],['review','2','Review existing insurance','Check what you already hold and whether it still fits.'],['advisor','3','Connect with an authorised SBI Life advisor','Talk it through with a person, only if you choose to.']];
+ let panel='<p class="note" style="margin:0">Choose any option above. Nothing is sold or sent from this screen.</p>';
+ if(o==='explore')panel=`<h3>Kinds of individual protection to explore</h3><div class="three">
+  ${[['Term life protection','Pure protection for a fixed period, usually the lowest-cost way to protect dependants.'],['Plans with life-stage options','Some plans let cover be increased at specified life events, under their terms.'],['Protection linked to loans','Cover meant to clear a specific loan if the borrower dies.']].map(x=>`<div class="disc"><b>${x[0]}</b><br>${x[1]}<br><span class="tag" style="margin-top:6px">Product placeholder</span></div>`).join('')}</div>
+  <div class="kv" style="margin-top:12px"><span>Take your check-up summary along</span><b>Requirement ${fmt(n)} · gap ${fmt(g)}</b></div>
+  <p class="note" style="margin:6px 0 0">This concept shows no premiums, eligibility or underwriting outcomes. Actual products, prices and terms come only from the insurer's official channels and authorised advisors.</p>`;
+ if(o==='review'){const r=S.review;const notes=[];if(S.cover.grpOn&&S.cover.grp>0)notes.push('Your employer cover may end if you change jobs. Consider how much of the requirement depends on it.');if(!S.cover.ind)notes.push('No individual cover recorded. Individual cover stays with you across jobs.');if(r.last!=='recent')notes.push('Your cover has not been reviewed in the last year, while responsibilities have changed.');if(!r.nomUpd)notes.push('Check that nominee details are up to date.');
+  panel=`<h3>Review what ${who()} already ${S.own?'have':'has'}</h3><div class="row r3">
+  <div><label for="cGrp">Employer group cover (₹)</label><input type="number" id="cGrp" min="0" step="100000" value="${S.cover.grp}"></div>
+  <div><label for="cInd">Individual life cover (₹)</label><input type="number" id="cInd" min="0" step="100000" value="${S.cover.ind}"></div>
+  <div><label for="rLast">Last reviewed</label><select id="rLast">${[['recent','In the last year'],['old','1 to 3 years ago'],['never','Over 3 years / never']].map(x=>`<option value="${x[0]}" ${r.last===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div></div>
+  <label class="check" style="border:0"><input type="checkbox" id="rNom" ${r.nomUpd?'checked':''}><span>Nominee details updated after the last life event</span></label>
+  <h3 style="margin-top:8px">Points to look at</h3>${notes.length?`<ul class="chg">${notes.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<div class="ok">Nothing flagged. A yearly look is still a good habit.</div>'}
+  <p class="note" style="margin:8px 0 0">A self-review checklist, not an assessment of any policy's terms.</p>`}
+ if(o==='advisor'){const a=S.adv;panel=`<h3>Talk to an authorised advisor</h3>
+  <label class="check" style="border:0"><input type="checkbox" id="aCon" ${a.consent?'checked':''}><span>I agree to share my check-up summary (requirement, gap and responsibilities, no identity documents or health details) with an authorised SBI Life advisor so they can call me.</span></label>
+  <div class="row" style="max-width:520px"><div><label for="aLang">Preferred language</label><select id="aLang">${['Hindi','English','Marathi','Tamil','Bengali','Telugu'].map(x=>`<option ${a.lang===x?'selected':''}>${x}</option>`).join('')}</select></div><div style="align-self:end"><button class="pri" id="aSend" ${a.consent?'':'disabled'} style="width:100%">Request a callback</button></div></div>
+  ${a.sent?`<div class="ok">Demo only: no request was sent. In the concept, this request would go to an authorised advisor through SBI Life's existing channels, with the summary ${who()} agreed to share.</div>`:'<p class="note" style="margin:0">You can withdraw consent at any time. No call is made without it.</p>'}`}
+ return`<div class="card"><div class="eyebrow">From awareness to informed consideration</div><h2>${S.own?'Your':'Aarav\'s'} protection needs have changed. Explore relevant protection options.</h2>
+ <p class="lede">Requirement ${fmt(n)}, cover counted ${fmt(covCounted())}, indicative gap ${fmt(g)}. Take the next step at ${S.own?'your':'his'} own pace.</p>
+ <div class="three">${OPTS.map(x=>`<button class="opt" data-opt="${x[0]}" aria-pressed="${o===x[0]}"><span class="ic">${x[1]}</span><b>${x[2]}</b><span>${x[3]}</span></button>`).join('')}</div></div>
+ <div class="card">${panel}</div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="pri" data-go="life">Next: when responsibilities change</button><button class="ghost" data-go="gap">Back to the gap</button></div>`};
+
+// ---------- LIFE GAP: "if this happened now", applied to today's inputs
+const EVENTS=[
+ {id:'e1',t:'Parents retire',s:'Support rises by ₹7,000 a month, for at least 20 years'},
+ {id:'e2',t:'Sibling\'s education costs rise',s:'Fees up ₹4,000 a month, for 2 more years'},
+ {id:'e3',t:'Takes on a family loan',s:'Becomes fully responsible for a shared loan'},
+ {id:'e4',t:'Monthly contributions increase',s:'Starts paying ₹3,000 a month for Dadi\'s medicines'},
+ {id:'e5',t:'Buys a home',s:'Home loan of ₹40 lakh, EMI ₹35,000'},
+ {id:'e6',t:'Marriage or childbirth',s:'A new dependant: ₹10,000 a month for 21 years'}];
+function applyEvents(ps0){const ps=clone(ps0),ch=[];let k=0;const nid=()=>'x'+(++k);
+ if(S.ev.e1){const p=ps.find(x=>x.kind==='parents');if(p){ch.push(`${p.name}: ${fr(p.m)} → ${fr(+p.m+7000)} a month, ${p.y} → ${Math.max(p.y,20)} years`);p.m=+p.m+7000;p.y=Math.max(+p.y,20)}else{ps.push({id:nid(),kind:'parents',type:'money',name:'Parents',m:15000,y:20,sh:100});ch.push('Parents added: ₹15,000 a month for 20 years')}}
+ if(S.ev.e2){const p=ps.find(x=>x.kind==='sibling');if(p){ch.push(`${p.name}: ${fr(p.m)} → ${fr(+p.m+4000)} a month, ${p.y} → ${+p.y+2} years`);p.m=+p.m+4000;p.y=+p.y+2}else{ps.push({id:nid(),kind:'sibling',type:'money',name:'Sibling',m:9000,y:6,sh:100});ch.push('Sibling added: ₹9,000 a month for 6 years')}}
+ if(S.ev.e3){const p=ps.find(x=>x.type==='shared'&&sh(x)<1);if(p){ch.push(`${p.name}: share ${Math.round(sh(p)*100)}% → 100%`);p.sh=100}else{ps.push({id:nid(),kind:'shared',type:'shared',name:'Family loan',amt:300000,emi:6000,sh:100});ch.push('Family loan added: ₹3 L, fully '+(S.own?'yours':'his'))}}
+ if(S.ev.e4){ps.push({id:nid(),kind:'grand',type:'money',name:'Dadi\'s medicines',m:3000,y:8,sh:100});ch.push('New monthly contribution: ₹3,000 for 8 years')}
+ if(S.ev.e5){ps.push({id:nid(),kind:'loan',type:'loan',name:'Home loan',amt:4000000,emi:35000,sh:100});ch.push('Home loan: ₹40 L outstanding, EMI ₹35,000')}
+ if(S.ev.e6){ps.push({id:nid(),kind:'child',type:'money',name:'New dependant',m:10000,y:21,sh:100});ch.push('New dependant: ₹10,000 a month for 21 years')}
+ return{ps,ch}}
+V.life=()=>{const B=S.people,{ps:A,ch}=applyEvents(B);const any=ch.length;const nb=need(B),na=need(A),cov=covCounted();const sc=Math.max(nb,na,cov,1);
+ const rows=[['Monthly family support',fr(mSupport(B)),fr(mSupport(A)),mSupport(A)>mSupport(B)],['Monthly EMIs (share)',fr(mEMI(B)),fr(mEMI(A)),mEMI(A)>mEMI(B)],['Liabilities (balance × share)',fmt(liab(B)),fmt(liab(A)),liab(A)>liab(B)],['Indicative requirement',fmt(nb),fmt(na),na>nb],['Existing cover counted',fmt(cov),fmt(cov),false],['Indicative gap',fmt(Math.max(0,nb-cov)),fmt(Math.max(0,na-cov)),na>nb]];
+ return`<div class="card"><div class="eyebrow">LIFE GAP</div><h2>Your responsibilities have changed. Is your protection still relevant?</h2>
+ <p class="lede">Pick what has changed for ${who()}. FAMILYSHIELD updates the inputs, recalculates the indicative requirement and suggests a review.</p>
+ <div class="events">${EVENTS.map(e=>`<button class="ev" data-ev="${e.id}" aria-pressed="${!!S.ev[e.id]}"><b>${e.t}</b><small>${e.s}</small></button>`).join('')}</div></div>
+ <div class="two"><div class="card"><h3>Before and after</h3>
+ <div class="ba"><div class="h">Responsibility</div><div class="h v">Before</div><div class="h v">After</div>${rows.map(r=>`<div>${r[0]}</div><div class="v">${r[1]}</div><div class="v ${r[3]?'up':''}">${r[2]}</div>`).join('')}</div>
+ <div style="margin-top:14px"><div class="srow"><span>Before</span><div class="stack"><i style="width:${nb/sc*100}%;background:#a9a6d6"></i></div><b>${fmt(nb)}</b></div>
+ <div class="srow"><span>After</span><div class="stack"><i style="width:${na/sc*100}%;background:#2a2076"></i></div><b>${fmt(na)}</b></div>
+ <div class="srow"><span>Cover counted</span><div class="stack"><i style="width:${cov/sc*100}%;background:#58215f"></i></div><b>${fmt(cov)}</b></div></div></div>
+ <div class="card" style="display:grid;gap:12px;align-content:start">${any?`<h3>What changed</h3><ul class="chg">${ch.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
+  <div class="insight" style="background:var(--ambsoft)"><div class="n" style="color:var(--amb)">!</div><p><b>Protection review suggested.</b> The indicative requirement moves from ${fmt(nb)} to ${fmt(na)}${na>cov?`, ${fmt(na-cov)} above the cover counted today`:''}.</p></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri grad" data-go="options">Start a protection review</button><button class="ghost" id="applyEv">Apply these changes to the map</button></div>`
+ :`<h3>No change selected</h3><p class="note" style="margin:0">Tap one or more changes on the left to see how ${S.own?'your':'Aarav\'s'} responsibilities and requirement move.</p>`}
+ <div class="disc"><b>An assessment prompt, not a policy benefit.</b> FAMILYSHIELD only flags that a review may be useful. Any change in cover depends on the product's terms, the insurer's underwriting and approval. Nothing here increases cover automatically. Some SBI Life plans, such as Smart Shield Plus, already offer specified life-stage cover increases; LIFE GAP helps customers notice when it may be time to look at options like these.</div>
+ <button class="ghost" data-go="last">Next: is the nominee ready?</button></div></div>`};
+
+const CHECKS=[['c1','Sunita is named as nominee on the policy'],['c2','She knows a policy exists and with which insurer'],['c3','She knows where the policy number and documents are kept'],['c4','She has the claims helpline and knows she can ask for help in person'],['c5','She has seen the general claim document list']];
+const DOCS=['Claim form, filled by the nominee','Death certificate','Policy document or policy number','Nominee\'s photo ID, address proof and bank details','Medical records, if the insurer asks','Police report and post-mortem report, only in accidental cases'];
+V.last=()=>{const done=CHECKS.filter(c=>S.checks[c[0]]).length,iv=S.invite;const steps=['Claim intimated to the insurer','Documents checked against the list','Claim under review','Decision shared with the nominee'];const nom=S.own?'your nominee':'Sunita';
+ const phone=!iv.sent?`<h3 style="font-size:17px">No invitation yet</h3><p class="note">${S.own?'You':'Aarav'} has not invited ${nom}. Without consent, nothing is shared with the nominee.</p><div class="ghosty"><div class="kv"><span>Policy exists, insurer</span><b>Not shared</b></div><div class="kv"><span>How to claim</span><b>Not shared</b></div><div class="kv"><span>Sum assured</span><b>Not shared</b></div><div class="kv"><span>Premiums, health details</span><b>Never shared</b></div></div><p class="note" style="margin-top:10px">Tick “Invite” on the left to see what ${nom} would receive.</p>`
+ :!iv.accepted?`<h3 style="font-size:17px">Hello ${S.own?'':'Sunita ji'}</h3><p class="note">${S.own?'Someone':'Aarav'} has named you as nominee and invited you to learn what to do if you ever need to claim. You choose whether to join.</p><button class="pri" id="acc" style="width:100%;margin-top:8px">Accept invitation</button><button class="ghost" id="dec" style="width:100%;margin-top:8px">Not now</button>`
+ :`<h3 style="font-size:17px">You're prepared, ${S.own?'':'Sunita ji'}</h3>
+  <div class="kv"><span>Policy exists, insurer</span><b>Visible</b></div><div class="kv"><span>How to claim, whom to call</span><b>Visible</b></div><div class="kv"><span>Sum assured</span><b>${iv.shareSA?'Shared by '+who():'Hidden'}</b></div><div class="kv"><span>Premiums, health details</span><b>Hidden</b></div>
+  <button class="pri" id="simClaim" style="width:100%;margin-top:10px">${S.claim?'Replay':'See how a claim works'}</button>
+  <div class="track">${steps.map((t,i)=>`<div class="${S.claim>i?'on':''}"><i></i>${t}</div>`).join('')}</div>
+  <p class="note" style="margin:8px 0 0"><span class="tag a">Simulation</span> No real claim is created.</p>
+  <button class="ghost" id="help" style="width:100%;margin-top:10px">Talk to a person</button>${S.help?`<div class="ok" style="margin-top:8px">In the concept, this connects to the insurer's existing helpline, branch or an authorised advisor. Demo only: no call placed.</div>`:''}`;
+ return`<div class="two lastgrid"><div class="card" style="display:grid;gap:12px;align-content:start"><div><div class="eyebrow">LAST MILE · beneficiary preparedness</div><h2>Protection only works if the family can reach it</h2>
+ <p class="lede" style="margin:0">${S.own?'Your nominee':'Aarav\'s mother'} may never have dealt with an insurer. LAST MILE prepares the nominee, with consent. It works alongside the insurer's existing claims process and does not replace it.</p></div>
+ <div class="privacy"><b>Consent first.</b> Being named as nominee does not give access to policy information. ${S.own?'You decide':'Aarav decides'} what the nominee sees, and ${nom} decides whether to join.
+  <label class="check" style="border:0;margin-top:6px"><input type="checkbox" id="inv" ${iv.sent?'checked':''}><span>Invite ${nom} to prepare (shares only that a policy exists, the insurer and how to claim)</span></label>
+  <label class="check" style="border:0"><input type="checkbox" id="sa" ${iv.shareSA?'checked':''} ${iv.sent?'':'disabled'}><span>Also share the sum assured (optional)</span></label></div>
+ <div><h3>Nominee readiness: <span style="color:${done===5?'var(--grn)':'var(--acc)'}">${done} of 5</span></h3><div class="bar"><i style="width:${done*20}%;background:${done===5?'var(--grn)':'var(--acc)'}"></i></div>
+ ${CHECKS.map(c=>`<label class="check"><input type="checkbox" data-ck="${c[0]}" ${S.checks[c[0]]?'checked':''}><span>${S.own?c[1].replace('Sunita','My nominee').replace(/^She /,'They '):c[1]}</span></label>`).join('')}</div>
+ ${insight('62/73','respondents with insurance did not report clear nominee preparedness.')}
+</div>
+ <div><div class="phone"><div class="ph">Nominee view · ${S.own?'your nominee':'Sunita'}</div>${phone}</div>
+ <button class="pri" data-go="beyond" style="margin:14px auto 0;display:block">Next: after a claim</button></div></div>
+ <div class="card"><div class="three"><div><h3>General claim documents</h3><ul class="chg" style="font-size:13px">${DOCS.map(d=>`<li>${d}</li>`).join('')}</ul><p class="note" style="margin:4px 0 0">General guidance. The insurer confirms the exact list for each claim.</p></div>
+ <div><h3>If something is stuck</h3><ol class="esc"><li>Insurer's claims helpline or branch</li><li>Insurer's grievance redressal officer</li><li>IRDAI Bima Bharosa portal</li><li>Insurance Ombudsman</li></ol></div>
+ <div><h3>Good to know</h3><ul class="chg" style="font-size:13px"><li>Tell the insurer about a death as early as possible.</li><li>Update the nominee after marriage, childbirth or a loss in the family.</li><li>The insurer never asks for an OTP or password to settle a claim.</li></ul></div></div></div>`};
+
+V.beyond=()=>{const a=S.after,amt=+a.amt||0,used=a.prio.filter(p=>p.on).reduce((s,p)=>s+(+p.amt||0),0),left=amt-used;const ps=S.people;
+ const ref={immediate:`Family support ${fr(mSupport(ps))}/mo`,liab:`Loans in the map: ${fmt(liab(ps))}`,edu:ps.some(p=>p.kind==='sibling'||p.kind==='child')?`Education in the map: ${fmt(ps.filter(p=>p.kind==='sibling'||p.kind==='child').reduce((s,p)=>s+p.m*12*p.y*sh(p),0))}`:'None in the map',health:'Not in the map',medium:'Family to decide',long:'Family to decide'};
+ const nm=Object.fromEntries(PRIOS.map(p=>[p[0],p]));const ord=a.prio.filter(p=>p.on);
+ const when={immediate:0,health:0,liab:1,edu:1,medium:2,long:2};const cols=[[],[],[]];ord.forEach((p,i)=>cols[when[p.id]].push(`#${i+1} ${nm[p.id][1]}${+p.amt?`: ${fmt(p.amt)}`:''}`));
+ return`<div class="card"><div class="eyebrow">Beyond the Cheque · optional support</div><h2>After a claim, the family sets its own priorities</h2>
+ <p class="lede">In grief, a lump sum is hard to plan. If the family wants it, FAMILYSHIELD offers a simple space to order priorities and note amounts. The family decides everything; the money stays entirely theirs.</p>
+ <div class="row" style="grid-template-columns:minmax(0,260px) minmax(0,1fr);align-items:end"><div><label for="aAmt">Amount received (illustrative, ₹)</label><input type="number" id="aAmt" min="0" step="100000" value="${a.amt}"></div>
+ <div><label>What kind of support would you like?</label><div class="seg">${[['checklist','Just a checklist'],['call','A call with a trained guide'],['later','Not now']].map(x=>`<button data-sup="${x[0]}" aria-pressed="${a.support===x[0]}">${x[1]}</button>`).join('')}</div></div></div></div>
+ ${a.support==='later'?`<div class="card"><h3>That's completely fine.</h3><p class="note" style="margin:0">Nothing more will be shown. The family can come back to this whenever they are ready, or never.</p></div>`:`<div class="two"><div class="card"><h3>Our priorities, in our order</h3><p class="note" style="margin:0 0 10px">Tick what matters, move items up or down, and note an amount if you want to.</p>
+ <label class="check" style="border:0;padding-top:0"><input type="checkbox" id="ref" ${a.ref?'checked':''}><span>Show figures from the family map for reference</span></label>
+ <div class="prio">${a.prio.map((p,i)=>`<div class="pr ${p.on?'':'off'}"><input type="checkbox" data-pon="${p.id}" ${p.on?'checked':''} aria-label="Include ${nm[p.id][1]}"><div><b>${nm[p.id][1]}</b><small>${a.ref?ref[p.id]:nm[p.id][2]}</small></div><input type="number" data-pam="${p.id}" min="0" step="10000" value="${p.amt||''}" placeholder="₹ amount" aria-label="Amount for ${nm[p.id][1]}"><div class="mv"><button data-up="${i}" aria-label="Move up" ${i===0?'disabled':''}>↑</button><button data-dn="${i}" aria-label="Move down" ${i===a.prio.length-1?'disabled':''}>↓</button></div></div>`).join('')}</div>
+ <div class="kv" style="margin-top:10px"><span>${left>=0?'Not yet noted against a priority':'Noted amounts exceed the amount received by'}</span><b style="color:${left>=0?'var(--ink)':'var(--red)'}">${fmt(Math.abs(left))}</b></div></div>
+ <div class="card" style="display:grid;gap:12px;align-content:start"><h3>The family's roadmap</h3>
+ <div class="plan" style="grid-template-columns:1fr">${[['First month',cols[0]],['First 6 months',cols[1]],['Longer term',cols[2]]].map(([h,l])=>`<div><b>${h}</b>${l.length?`<ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<span class="note">Nothing planned here</span>'}</div>`).join('')}</div>
+ ${a.support==='call'?`<div class="ok">In the concept, a trained guide from the insurer's service team would call at a time the family chooses. Demo only: nothing is booked.</div>`:''}
+ <div class="disc"><b>Guidance only.</b> No investment, tax or legal advice. FAMILYSHIELD never holds, transfers or allocates claim money; the family can ignore this planner at any time.</div>
+ <button class="pri" data-go="eco">Next: how it fits SBI Life</button></div></div>`}`};
+
+V.eco=()=>`<div class="card"><div class="eyebrow">FAMILYSHIELD within the SBI Life ecosystem</div><h2>A family-centric layer on top of channels that already exist</h2>
+ <p class="lede">FAMILYSHIELD does not replace any SBI Life system. It adds family-level understanding to the journeys customers already use.</p>
+ <div class="eco">${[['Discovery','YONO 2.0','Prospective customers meet the check-up inside SBI\'s banking app.'],['Assessment','FAMILYSHIELD','Family protection check-up: CAREVALUE, Dependency Map, gap, LIFE GAP.',1],['Servicing','Smart Care','Existing customers continue the assessment and get protection reviews.'],['Products','SBI Life product ecosystem','Relevant product discovery and authorised servicing.'],['Claims','Existing claims infrastructure','Claim submission, status tracking and claims operations, as today.']].map(x=>`<div class="st"><div class="bx ${x[3]?'fs':''}"><small>${x[0]}</small><b>${x[1]}</b><p>${x[2]}</p></div></div>`).join('')}</div>
+ <div class="human">${icon('care','var(--grn)')}<div><b>Human assistance at every step.</b> Authorised advisors and customer-service teams can pick up from any point, with the customer's consent.</div></div>
+ <div class="disc" style="margin-top:14px"><b>Conceptual integration architecture.</b> This prototype is not connected to YONO, Smart Care, SBI Life's internal APIs, databases or customer records, and uses no live data connection of any kind.</div></div>
+ <div class="card"><h3>What FAMILYSHIELD helps SBI Life understand</h3><div class="three">
+ ${[['The lives that depend on each policyholder','Dependants, shared loans and responsibilities, mapped with consent.'],['The care that holds families up','Unpaid care made visible, without mixing it into income-based numbers.'],['The moments that matter','Life changes that call for a review, and nominees ready for the last mile.']].map(x=>`<div class="disc"><b>${x[0]}</b><br>${x[1]}</div>`).join('')}</div>
+ <button class="ghost" data-go="home" style="margin-top:14px">Back to start</button></div>`;
+
+// ---------- render
+function render(){const ae=document.activeElement;if(ae&&ae!==document.body&&$('main').contains(ae)&&/INPUT|SELECT/.test(ae.tagName)){ae.blur()}nav();$('main').innerHTML=`<div class="view">${V[S.view]()}</div>`;drawMap()}
+function go(v){S.view=v;render();window.scrollTo({top:0,behavior:'smooth'})}
+const num=(v,max)=>Math.max(0,Math.min(max,+v||0));
+
+// ---------- events
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-sel]');if(!t||t.disabled)return;const d=t.dataset;
+ if(d.v)return go(d.v);
+ if(d.go)return go(d.go);
+ if(d.sel){if(d.sel==='carer')return go('care');S.sel=d.sel;return render()}
+ if(d.add){const k=KIND[d.add];const id='p'+Date.now();S.people.push(Object.assign({id,kind:d.add,type:k.type,name:k.label,sh:k.sh||100},k.type==='money'?{m:k.m,y:k.y}:k.type==='lump'?{amt:k.amt}:{amt:k.amt,emi:k.emi}));S.sel=id;return render()}
+ if(d.del){S.people=S.people.filter(p=>p.id!==d.del);S.sel=S.people[0]?.id||null;return render()}
+ if(d.ev){S.ev[d.ev]=!S.ev[d.ev];return render()}
+ if(d.opt){S.opt=S.opt===d.opt?null:d.opt;return render()}
+ if(d.sup){S.after.support=d.sup;return render()}
+ if(d.up||d.dn){const i=+(d.up||d.dn),j=d.up?i-1:i+1,a=S.after.prio;if(j>=0&&j<a.length){[a[i],a[j]]=[a[j],a[i]]}return render()}
+ switch(t.id){
+  case 'aSend':S.adv.sent=true;return render();
+  case 'applyEv':{const {ps}=applyEvents(S.people);S.people=ps.map((p,i)=>Object.assign(p,{id:p.id.startsWith('x')?'a'+Date.now()+i:p.id}));S.ev={};S.sel=S.people[0]?.id||null;return go('map')}
+  case 'acc':S.invite.accepted=true;return render();
+  case 'dec':S.invite.sent=false;S.invite.accepted=false;S.invite.shareSA=false;return render();
+  case 'simClaim':S.claim=0;render();[1,2,3,4].forEach(i=>setTimeout(()=>{S.claim=i;if(S.view==='last')render()},i*650));return;
+  case 'help':S.help=true;return render();
+  case 'bTour':return startTour();
+  case 'bOwn':case 'bOwn2':endTour();S=fresh();S.own=true;S.people=[];S.sel=null;S.care.who='Someone at home';S.care.tasks.forEach(x=>{x.on=false});S.cover={grp:0,grpOn:true,ind:0};S.checks={c1:false,c2:false,c3:false,c4:false,c5:false};return go('care');
+  case 'bReset':endTour();S=fresh();return go('home');
+ }
+});
+document.addEventListener('keydown',e=>{const n=e.target.closest&&e.target.closest('[data-sel]');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();n.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+document.addEventListener('toggle',e=>{if(e.target.id==='why')S.why=e.target.open},true);
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+ const task=id=>S.care.tasks.find(x=>x.id===id);
+ if(d.tk){task(d.tk).on=t.checked;return render()}
+ if(d.th){task(d.th).hrs=num(t.value,112);return render()}
+ if(d.tr){task(d.tr).rate=num(t.value,5000);return render()}
+ if(d.ty){task(d.ty).y=Math.round(num(t.value,30));return render()}
+ if(d.ck){S.checks[d.ck]=t.checked;return render()}
+ if(d.pon){S.after.prio.find(p=>p.id===d.pon).on=t.checked;return render()}
+ if(d.pam){S.after.prio.find(p=>p.id===d.pam).amt=num(t.value,1e9);return render()}
+ const p=S.people.find(x=>x.id===S.sel);
+ switch(t.id){
+  case 'cWho':S.care.who=t.value.slice(0,40)||'Someone at home';return render();
+  case 'eName':if(p){p.name=t.value.slice(0,30)||'Someone'}return render();
+  case 'eM':if(p)p.m=num(t.value,500000);return render();
+  case 'eY':if(p)p.y=Math.round(num(t.value,40));return render();
+  case 'eA':if(p)p.amt=num(t.value,1e9);return render();
+  case 'eE':if(p)p.emi=num(t.value,1e7);return render();
+  case 'eSh':if(p)p.sh=num(t.value,100);return render();
+  case 'cGrp':S.cover.grp=num(t.value,1e10);return render();
+  case 'cInd':S.cover.ind=num(t.value,1e10);return render();
+  case 'empT':S.cover.grpOn=!t.checked;return render();
+  case 'rLast':S.review.last=t.value;return render();
+  case 'rNom':S.review.nomUpd=t.checked;return render();
+  case 'aCon':S.adv.consent=t.checked;if(!t.checked)S.adv.sent=false;return render();
+  case 'aLang':S.adv.lang=t.value;return;
+  case 'inv':S.invite.sent=t.checked;if(!t.checked){S.invite.accepted=false;S.invite.shareSA=false;S.claim=0;S.help=false}return render();
+  case 'sa':S.invite.shareSA=t.checked;return render();
+  case 'aAmt':S.after.amt=num(t.value,1e10);return render();
+  case 'ref':S.after.ref=t.checked;return render();
+ }
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='eSh'){const v=$('eShv');if(v)v.textContent=t.value+'%'}});
+const ro=new ResizeObserver(()=>drawMap());ro.observe(document.body);
+
+// ---------- jury demo (9 steps, about 75 seconds)
+const TOUR=[
+ {v:'home',c:()=>'FAMILYSHIELD opens with a question most insurance journeys skip: what holds your family up besides income? In our exploratory survey, 91 of 100 people reported unpaid care or household work.'},
+ {v:'care',c:()=>`CAREVALUE. Sunita runs the home and cares for Dadi. Arranging that help would cost about ${fmt(careM())} a month. An indicative replacement cost, not earnings or an insurance valuation.`},
+ {v:'map',a:()=>{S.sel='p4'},c:()=>`Dependency Map. Aarav is 24 and single, yet his parents, his sister and two loans rely on him: ${fmt(mSupport(S.people)+mEMI(S.people))} a month. The co-signed loan counts only his 50% share.`},
+ {v:'gap',a:()=>{S.why=true},c:()=>`The hero screen. An indicative requirement of ${fmt(need(S.people))} against ${fmt(S.cover.grp)} of employer cover that may end with a job change. Every rupee is explained, and care is kept separate.`},
+ {v:'options',a:()=>{S.opt='explore'},c:()=>'From awareness to informed consideration: explore protection, review existing cover or talk to an authorised advisor. No quotes, no pressure.'},
+ {v:'life',a:()=>{S.ev={e1:true,e5:true}},c:()=>`LIFE GAP. Parents retire and Aarav buys a home. Inputs update, the requirement moves to ${fmt(need(applyEvents(S.people).ps))}, and he gets a review prompt, not an automatic promise.`},
+ {v:'last',a:()=>{S.invite={sent:true,accepted:true,shareSA:false};S.checks={c1:true,c2:true,c3:true,c4:true,c5:false}},c:()=>'LAST MILE. With consent, Sunita is invited to become claim-ready. She sees how to claim and whom to call, not his policy details. 62 of 73 insured respondents lacked clear nominee preparedness.'},
+ {v:'beyond',a:()=>{S.after.ref=true},c:()=>'Beyond the Cheque. After a claim, the family orders its own priorities, with optional human support. No advice, and no control over the money.'},
+ {v:'eco',c:()=>'How it fits: YONO 2.0 for discovery, FAMILYSHIELD for assessment, Smart Care for servicing, existing claims systems for claims, and people at every step. A conceptual architecture.'}];
+function startTour(){S=fresh();S.tour=0;showTour()}
+function showTour(){const st=TOUR[S.tour];if(st.a)st.a();S.view=st.v;render();window.scrollTo({top:0,behavior:'smooth'});$('tour').classList.add('on');
+ $('tDots').textContent=`Jury demo · ${S.tour+1} of ${TOUR.length}`;$('tTime').textContent=`about ${Math.max(0,(TOUR.length-S.tour-1)*8)} s left`;$('tBar').style.width=((S.tour+1)/TOUR.length*100)+'%';
+ $('tCap').textContent=st.c();$('tBack').disabled=S.tour===0;$('tNext').textContent=S.tour===TOUR.length-1?'Finish':'Next';const m=$('main');m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')}
+function endTour(){S.tour=-1;$('tour').classList.remove('on')}
+$('tNext').onclick=()=>{if(S.tour>=TOUR.length-1){endTour();return go('home')}S.tour++;showTour()};
+$('tBack').onclick=()=>{if(S.tour>0){S.tour--;showTour()}};
+$('tExit').onclick=endTour;
+addEventListener('keydown',e=>{if(S.tour<0||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight')$('tNext').click();if(e.key==='ArrowLeft')$('tBack').click();if(e.key==='Escape')endTour()});
+
+render();
+}
+</script>
+</body></html>
