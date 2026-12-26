@@ -194,6 +194,14 @@ details .in ul{margin:0;padding-left:18px;font-size:13.5px}
 .eco .st:not(:last-child)::after{content:'';position:absolute;right:-7px;top:50%;width:14px;height:14px;border-top:2.5px solid var(--acc);border-right:2.5px solid var(--acc);transform:translateY(-50%) rotate(45deg);z-index:1}
 .human{margin:14px 10px 0;border:1.5px dashed var(--grn);border-radius:12px;padding:12px 14px;background:var(--grnsoft);font-size:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .human b{font-family:Lato,sans-serif}
+.modebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:14px;background:var(--ambsoft);border:1.5px solid light-dark(#f1d6a6,#4a3a1c)}
+.modebar.own{background:var(--grnsoft);border-color:light-dark(#cfe6c2,#24401a)}
+.modebar b{font-weight:900}.modebar .acts{display:flex;gap:8px;flex-wrap:wrap}.modebar button{min-height:34px;padding:6px 12px;font-size:13.5px;background:var(--card);border:1.5px solid var(--line)}
+.demo-tag{display:inline-block;font:900 11px Lato,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--ambsoft);color:var(--amb);vertical-align:3px;margin-left:6px}
+.choose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.jc{display:flex;flex-direction:column;gap:10px;padding:22px}
+.jc h3{font-size:20px}.jc p{margin:0;color:var(--mute)}.jc ul{margin:0;padding-left:18px;font-size:14px}.jc .cta{margin-top:auto;padding-top:6px}
+@media(max-width:800px){.choose{grid-template-columns:1fr}}
 .ok{background:var(--grnsoft);color:var(--grn);border-radius:12px;padding:10px 12px;font-size:14px}
 #tour{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--navy);border-top:4px solid var(--pink);color:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 12px 30px rgba(0,0,0,.3);display:none;z-index:9}
 #tour.on{display:block}
@@ -228,6 +236,7 @@ footer p{margin:0 0 8px}
 </header>
 <div class="wrap">
  <nav class="steps" id="steps" aria-label="Journey"></nav>
+ <div id="mode"></div>
  <div class="sum" id="sum"></div>
  <main id="main"></main>
 </div>
@@ -295,6 +304,9 @@ const fresh=()=>({view:'home',own:false,people:aarav(),sel:'p4',
  invite:{sent:false,accepted:false,shareSA:false},checks:{c1:true,c2:false,c3:false,c4:false,c5:false},claim:0,help:false,
  after:{amt:2500000,prio:PRIOS.map(p=>({id:p[0],on:true,amt:0})),support:'checklist',ref:false},tour:-1});
 let S=fresh();
+let OWN=null; // the visitor's own family, kept apart from Aarav's demo data
+const hasOwn=()=>!!(OWN||(S.own&&(S.people.length||S.care.tasks.some(t=>t.on))));
+const DEMO_TAG='<span class="demo-tag">Fictional demo</span>';
 
 // ---------- core maths (kept in one place so every screen agrees)
 const sh=p=>Math.max(0,Math.min(100,+p.sh||0))/100;
@@ -336,7 +348,8 @@ function checkupBar(){const i=CHECKUP.indexOf(S.view);if(i<0)return'';
 function nav(){
  $('steps').innerHTML=STEPS.map(g=>`<div class="pillar"><span>${g.p}</span><div>${g.items.map(([v,n,l])=>`<button data-v="${v}" aria-current="${S.view===v}"><i>${n}</i>${l}</button>`).join('')}</div></div>`).join('');
  const ps=S.people;
- $('sum').style.display=S.view==='home'?'none':'';
+ const hide=S.view==='home'||S.view==='choose';$('sum').style.display=hide?'none':'';
+ $('mode').innerHTML=hide?'':S.own?`<div class="modebar own"><span><b>Your own family.</b> Only what you enter is used. Nothing is stored or sent.</span><div class="acts"><button data-go="choose">Change journey</button><button id="bDemo">See Aarav's demo instead</button></div></div>`:`<div class="modebar"><span><b>Fictional demonstration scenario:</b> Aarav, 24, and his family are not real people. All amounts are illustrative.</span><div class="acts"><button data-go="choose">Change journey</button><button id="bOwn3">Map my own family</button></div></div>`;
  $('sum').innerHTML=`<div><span>Monthly responsibilities</span><b>${fmt(mSupport(ps)+mEMI(ps))}/mo</b></div><div><span>Indicative requirement</span><b>${fmt(need(ps))}</b></div><div><span>Existing cover counted</span><b>${fmt(covCounted())}</b></div><div class="g"><span>Indicative gap</span><b>${fmt(gapOf(ps))}</b></div><div class="c"><span>Care contribution (separate)</span><b>${fmt(careM())}/mo</b></div>`;
 }
 // ---------- views
@@ -345,9 +358,9 @@ V.home=()=>`<section class="hero">
  <div><div class="eyebrow">Family Protection Check-up</div>
  <h1>Your family's security is built on <em>more than income.</em></h1>
  <p>Some contributions don't appear in a salary slip. But what would happen if they were suddenly missing?</p>
- <div class="cta"><button class="pri" data-go="care">Start your Family Protection Check-up</button><button class="ghost" id="bOwn2">Map my own family</button></div>
+ <div class="cta"><button class="pri" data-go="choose">Start your Family Protection Check-up</button></div>
  <div class="prog">${['Care at home','Who relies on you','Your protection picture'].map((t,i)=>`<div class="${i===0?'on':''}"><i></i>${i+1}. ${t}</div>`).join('')}</div>
- <p class="note" style="margin-top:8px">Three quick steps, about 3 minutes. Demo family: Aarav, 24, his parents, his sister Riya, and his mother Sunita, who runs the home.</p>
+ <p class="note" style="margin-top:8px">Three quick steps, about 3 minutes. Explore a fictional sample family, or map your own.</p>
  <div class="privacy" style="margin-top:14px"><b>Your information is yours.</b> Family details and financial responsibilities should only be shared with appropriate consent. Nothing here is stored or sent.</div></div>
  <div class="card" style="display:grid;gap:12px"><h3>What a salary slip never shows</h3>
  <ul class="slip">
@@ -358,8 +371,18 @@ V.home=()=>`<section class="hero">
  ${insight('91/100','reported unpaid household or caregiving responsibilities in their family.')}
  <p class="note" style="margin:0">One family · three pillars · five capabilities: CAREVALUE, Dependency Map, LIFE GAP, LAST MILE and Beyond the Cheque.</p></div></section>`;
 
+V.choose=()=>`<div class="card" style="text-align:center;padding:22px"><div class="eyebrow">Family Protection Check-up</div><h2 style="font-size:28px">How would you like to explore FAMILYSHIELD?</h2><p class="lede" style="margin:6px 0 0">Pick one. You can switch at any time, and the two are never mixed.</p></div>
+ <div class="choose">
+ <div class="card jc"><span class="demo-tag" style="margin:0;align-self:flex-start">Fictional demo scenario</span><h3>Explore Aarav's Family</h3><p>Walk through a sample family scenario to understand how FAMILYSHIELD works.</p>
+  <ul><li>Aarav, 24, single, first job</li><li>His parents, his sister Riya, two loans</li><li>His mother Sunita, who runs the home</li></ul>
+  <div class="cta"><button class="pri" id="bGuided">Start guided demo</button><button class="ghost" id="bExplore">Explore at my own pace</button></div><p class="note">The guided demo takes about 75 seconds.</p></div>
+ <div class="card jc"><span class="tag g" style="align-self:flex-start">Your family</span><h3>Map My Own Family</h3><p>Build your family profile and explore your indicative protection needs.</p>
+  <ul><li>Starts empty: add only what applies to you</li><li>Indicative estimates, not advice or a quote</li><li>Nothing you enter is stored or sent</li></ul>
+  <div class="cta"><button class="pri" id="bMine">${hasOwn()?'Continue my assessment':'Start my assessment'}</button>${hasOwn()?'<button class="ghost" id="bMineNew">Start over</button>':''}</div><p class="note">Your information is yours. Share family details only with appropriate consent.</p></div></div>
+ <button class="ghost" data-go="home" style="justify-self:start">Back</button>`;
+
 V.care=()=>{const m=careM();return`${checkupBar()}<div class="two">
- <div class="card"><div class="eyebrow">CAREVALUE</div><h2>The care that keeps a home running</h2>
+ <div class="card"><div class="eyebrow">CAREVALUE</div><h2>The care that keeps a home running${S.own?'':DEMO_TAG}</h2>
  <p class="lede">${S.own?'Think of the person who runs your home or cares for someone in your family.':'Sunita, Aarav\'s mother, earns no salary. Her work at home still holds the family up.'} Estimate the hours each week and what it would cost to arrange that help locally.</p>
  <label for="cWho">Whose care are we estimating?</label><input type="text" id="cWho" value="${esc(S.care.who)}" style="max-width:340px">
  <div class="task h" style="margin-top:12px"><span></span><span>Responsibility</span><span>Hours / week</span><span>₹ per hour</span><span>For years</span><span style="text-align:right">Per month</span></div>
@@ -378,7 +401,7 @@ V.care=()=>{const m=careM();return`${checkupBar()}<div class="two">
  <button class="pri" data-go="map">Next: who relies on ${who()}</button></div></div>`};
 
 V.map=()=>{const sel=S.people.find(p=>p.id===S.sel);const ps=S.people;return`${checkupBar()}<div class="two">
- <div class="card"><div class="eyebrow">Dependency Map</div><h2>${S.own?'Who relies on you?':'Who relies on Aarav?'}</h2><p class="lede">Tap anyone to edit what they rely on and ${who()}'s share. Add people and obligations below.</p>
+ <div class="card"><div class="eyebrow">Dependency Map</div><h2>${S.own?'Who relies on you?':'Who relies on Aarav?'+DEMO_TAG}</h2><p class="lede">Tap anyone to edit what they rely on and ${who()}'s share. Add people and obligations below.</p>
  <svg id="map" role="img" aria-label="Dependency map"></svg>
  <div class="legend" style="margin:4px 0 10px"><span><i style="background:#2a2076"></i>Financial reliance (thicker = more per month)</span><span><i style="background:var(--grn)"></i>Care contribution, valued separately</span></div>
  <div class="chips">${Object.entries(KIND).map(([k,v])=>`<button data-add="${k}">+ ${v.label}</button>`).join('')}</div></div>
@@ -407,7 +430,7 @@ function drawMap(){const svg=$('map');if(!svg)return;const W=svg.clientWidth||60
  nodes.forEach(p=>{const car=p.kind==='carer';const col=car?'#2f7d10':(KIND[p.kind]||KIND.dep).col;const sel=p.id===S.sel;const x=Math.min(Math.max(p._x-nw/2,4),W-nw-4),y=Math.min(Math.max(p._y-nh/2,4),H-nh-4);
   const sub=car?`care ${fmt(cm)}/mo`:isM(p)?`${fmt(p.m)}/mo · ${p.y} yrs`:`${fmt(p.amt)} · ${Math.round(sh(p)*100)}% ${S.own?'yours':'his'}`;
   s+=`<g class="node${sel?' sel':''}" data-sel="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}"><rect x="${x}" y="${y}" width="${nw}" height="${nh}" rx="14" fill="var(--card)" stroke="${col}" stroke-width="${sel?3:1.5}" ${car?'stroke-dasharray="6 4"':''}/><circle cx="${x+22}" cy="${y+nh/2}" r="13" fill="${col}"/><text x="${x+22}" y="${y+nh/2+4}" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">${car?'♥':esc(p.name.trim().charAt(0).toUpperCase()||'?')}</text><text x="${x+42}" y="${y+24}" font-size="12.5" font-weight="600" fill="var(--ink)">${esc(p.name.length>16?p.name.slice(0,15)+'…':p.name)}</text><text x="${x+42}" y="${y+42}" font-size="11.5" font-weight="700" fill="${col}">${sub}</text></g>`});
- s+=`<defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#d92157"/><stop offset="1" stop-color="#2a2076"/></linearGradient></defs><circle cx="${cx}" cy="${cy}" r="54" fill="url(#cg)" opacity=".25"/><circle cx="${cx}" cy="${cy}" r="50" fill="#2a2076"/><text x="${cx}" y="${cy-5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${S.own?'You':'Aarav, 24'}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="11.5" fill="#d6d3f0">${fmt(mSupport(S.people)+mEMI(S.people))}/mo</text>`;
+ s+=`<defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#d92157"/><stop offset="1" stop-color="#2a2076"/></linearGradient></defs><circle cx="${cx}" cy="${cy}" r="54" fill="url(#cg)" opacity=".25"/><circle cx="${cx}" cy="${cy}" r="50" fill="#2a2076"/><text x="${cx}" y="${cy-5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${S.own?'You':'Aarav, 24'}</text>${S.own?'':`<text x="${cx}" y="${cy+70}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9a5b00">FICTIONAL DEMO</text>`}<text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="11.5" fill="#d6d3f0">${fmt(mSupport(S.people)+mEMI(S.people))}/mo</text>`;
  if(!S.people.length)s+=`<text x="${cx}" y="${cy+84}" text-anchor="middle" font-size="14" fill="var(--mute)">Add people with the buttons below</text>`;
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s}
 
@@ -415,7 +438,7 @@ V.gap=()=>{const ps=S.people,it=reqItems(ps),n=need(ps),grp=S.cover.grpOn?+S.cov
  const cats=['money','loan','shared','lump','buffer'].map(c=>[c,it.filter(i=>i.cat===c).reduce((a,i)=>a+i.v,0)]).filter(x=>x[1]>0);
  const cn={money:'Family support',loan:'Loans',shared:'Shared liabilities',lump:'Other responsibilities',buffer:'Transition buffer'};
  const deps=ps.filter(isM);
- return`${checkupBar()}<div class="card"><div class="eyebrow">Protection gap</div><h2>${S.own?'Your':'Aarav\'s'} indicative protection picture</h2>
+ return`${checkupBar()}<div class="card"><div class="eyebrow">Protection gap</div><h2>${S.own?'Your':'Aarav\'s'} indicative protection picture${S.own?'':DEMO_TAG}</h2>
  <p class="lede">${S.own?'':'Aarav is 24 and single. A view that only counts a spouse and children would count no dependants. '}Here is what actually depends on ${who()}, against the cover ${S.own?'you have':'he has'} today.</p>
  <div class="tiles">
   <div class="tile key"><span>Estimated requirement</span><b>${fmt(n)}</b><small>${deps.length} dependant${deps.length===1?'':'s'}, ${ps.filter(p=>!isM(p)).length} obligation${ps.filter(p=>!isM(p)).length===1?'':'s'}</small></div>
@@ -468,7 +491,7 @@ V.options=()=>{const ps=S.people,n=need(ps),g=gapOf(ps),o=S.opt;
   <label class="check" style="border:0"><input type="checkbox" id="aCon" ${a.consent?'checked':''}><span>I agree to share my check-up summary (requirement, gap and responsibilities, no identity documents or health details) with an authorised SBI Life advisor so they can call me.</span></label>
   <div class="row" style="max-width:520px"><div><label for="aLang">Preferred language</label><select id="aLang">${['Hindi','English','Marathi','Tamil','Bengali','Telugu'].map(x=>`<option ${a.lang===x?'selected':''}>${x}</option>`).join('')}</select></div><div style="align-self:end"><button class="pri" id="aSend" ${a.consent?'':'disabled'} style="width:100%">Request a callback</button></div></div>
   ${a.sent?`<div class="ok">Demo only: no request was sent. In the concept, this request would go to an authorised advisor through SBI Life's existing channels, with the summary ${who()} agreed to share.</div>`:'<p class="note" style="margin:0">You can withdraw consent at any time. No call is made without it.</p>'}`}
- return`<div class="card"><div class="eyebrow">From awareness to informed consideration</div><h2>${S.own?'Your':'Aarav\'s'} protection needs have changed. Explore relevant protection options.</h2>
+ return`<div class="card"><div class="eyebrow">From awareness to informed consideration</div><h2>${S.own?'Your':'Aarav\'s'} protection needs have changed. Explore relevant protection options.${S.own?'':DEMO_TAG}</h2>
  <p class="lede">Requirement ${fmt(n)}, cover counted ${fmt(covCounted())}, indicative gap ${fmt(g)}. Take the next step at ${S.own?'your':'his'} own pace.</p>
  <div class="three">${OPTS.map(x=>`<button class="opt" data-opt="${x[0]}" aria-pressed="${o===x[0]}"><span class="ic">${x[1]}</span><b>${x[2]}</b><span>${x[3]}</span></button>`).join('')}</div></div>
  <div class="card">${panel}</div>
@@ -479,20 +502,20 @@ const EVENTS=[
  {id:'e1',t:'Parents retire',s:'Support rises by ₹7,000 a month, for at least 20 years'},
  {id:'e2',t:'Sibling\'s education costs rise',s:'Fees up ₹4,000 a month, for 2 more years'},
  {id:'e3',t:'Takes on a family loan',s:'Becomes fully responsible for a shared loan'},
- {id:'e4',t:'Monthly contributions increase',s:'Starts paying ₹3,000 a month for Dadi\'s medicines'},
+ {id:'e4',t:'Monthly contributions increase',s:'Starts paying ₹3,000 a month for a grandparent\'s medicines'},
  {id:'e5',t:'Buys a home',s:'Home loan of ₹40 lakh, EMI ₹35,000'},
  {id:'e6',t:'Marriage or childbirth',s:'A new dependant: ₹10,000 a month for 21 years'}];
 function applyEvents(ps0){const ps=clone(ps0),ch=[];let k=0;const nid=()=>'x'+(++k);
  if(S.ev.e1){const p=ps.find(x=>x.kind==='parents');if(p){ch.push(`${p.name}: ${fr(p.m)} → ${fr(+p.m+7000)} a month, ${p.y} → ${Math.max(p.y,20)} years`);p.m=+p.m+7000;p.y=Math.max(+p.y,20)}else{ps.push({id:nid(),kind:'parents',type:'money',name:'Parents',m:15000,y:20,sh:100});ch.push('Parents added: ₹15,000 a month for 20 years')}}
  if(S.ev.e2){const p=ps.find(x=>x.kind==='sibling');if(p){ch.push(`${p.name}: ${fr(p.m)} → ${fr(+p.m+4000)} a month, ${p.y} → ${+p.y+2} years`);p.m=+p.m+4000;p.y=+p.y+2}else{ps.push({id:nid(),kind:'sibling',type:'money',name:'Sibling',m:9000,y:6,sh:100});ch.push('Sibling added: ₹9,000 a month for 6 years')}}
  if(S.ev.e3){const p=ps.find(x=>x.type==='shared'&&sh(x)<1);if(p){ch.push(`${p.name}: share ${Math.round(sh(p)*100)}% → 100%`);p.sh=100}else{ps.push({id:nid(),kind:'shared',type:'shared',name:'Family loan',amt:300000,emi:6000,sh:100});ch.push('Family loan added: ₹3 L, fully '+(S.own?'yours':'his'))}}
- if(S.ev.e4){ps.push({id:nid(),kind:'grand',type:'money',name:'Dadi\'s medicines',m:3000,y:8,sh:100});ch.push('New monthly contribution: ₹3,000 for 8 years')}
+ if(S.ev.e4){ps.push({id:nid(),kind:'grand',type:'money',name:S.own?'Grandparent\'s medicines':'Dadi\'s medicines',m:3000,y:8,sh:100});ch.push('New monthly contribution: ₹3,000 for 8 years')}
  if(S.ev.e5){ps.push({id:nid(),kind:'loan',type:'loan',name:'Home loan',amt:4000000,emi:35000,sh:100});ch.push('Home loan: ₹40 L outstanding, EMI ₹35,000')}
  if(S.ev.e6){ps.push({id:nid(),kind:'child',type:'money',name:'New dependant',m:10000,y:21,sh:100});ch.push('New dependant: ₹10,000 a month for 21 years')}
  return{ps,ch}}
 V.life=()=>{const B=S.people,{ps:A,ch}=applyEvents(B);const any=ch.length;const nb=need(B),na=need(A),cov=covCounted();const sc=Math.max(nb,na,cov,1);
  const rows=[['Monthly family support',fr(mSupport(B)),fr(mSupport(A)),mSupport(A)>mSupport(B)],['Monthly EMIs (share)',fr(mEMI(B)),fr(mEMI(A)),mEMI(A)>mEMI(B)],['Liabilities (balance × share)',fmt(liab(B)),fmt(liab(A)),liab(A)>liab(B)],['Indicative requirement',fmt(nb),fmt(na),na>nb],['Existing cover counted',fmt(cov),fmt(cov),false],['Indicative gap',fmt(Math.max(0,nb-cov)),fmt(Math.max(0,na-cov)),na>nb]];
- return`<div class="card"><div class="eyebrow">LIFE GAP</div><h2>Your responsibilities have changed. Is your protection still relevant?</h2>
+ return`<div class="card"><div class="eyebrow">LIFE GAP</div><h2>Your responsibilities have changed. Is your protection still relevant?${S.own?'':DEMO_TAG}</h2>
  <p class="lede">Pick what has changed for ${who()}. FAMILYSHIELD updates the inputs, recalculates the indicative requirement and suggests a review.</p>
  <div class="events">${EVENTS.map(e=>`<button class="ev" data-ev="${e.id}" aria-pressed="${!!S.ev[e.id]}"><b>${e.t}</b><small>${e.s}</small></button>`).join('')}</div></div>
  <div class="two"><div class="card"><h3>Before and after</h3>
@@ -518,7 +541,7 @@ V.last=()=>{const done=CHECKS.filter(c=>S.checks[c[0]]).length,iv=S.invite;const
   <div class="track">${steps.map((t,i)=>`<div class="${S.claim>i?'on':''}"><i></i>${t}</div>`).join('')}</div>
   <p class="note" style="margin:8px 0 0"><span class="tag a">Simulation</span> No real claim is created.</p>
   <button class="ghost" id="help" style="width:100%;margin-top:10px">Talk to a person</button>${S.help?`<div class="ok" style="margin-top:8px">In the concept, this connects to the insurer's existing helpline, branch or an authorised advisor. Demo only: no call placed.</div>`:''}`;
- return`<div class="two lastgrid"><div class="card" style="display:grid;gap:12px;align-content:start"><div><div class="eyebrow">LAST MILE · beneficiary preparedness</div><h2>Protection only works if the family can reach it</h2>
+ return`<div class="two lastgrid"><div class="card" style="display:grid;gap:12px;align-content:start"><div><div class="eyebrow">LAST MILE · beneficiary preparedness</div><h2>Protection only works if the family can reach it${S.own?'':DEMO_TAG}</h2>
  <p class="lede" style="margin:0">${S.own?'Your nominee':'Aarav\'s mother'} may never have dealt with an insurer. LAST MILE prepares the nominee, with consent. It works alongside the insurer's existing claims process and does not replace it.</p></div>
  <div class="privacy"><b>Consent first.</b> Being named as nominee does not give access to policy information. ${S.own?'You decide':'Aarav decides'} what the nominee sees, and ${nom} decides whether to join.
   <label class="check" style="border:0;margin-top:6px"><input type="checkbox" id="inv" ${iv.sent?'checked':''}><span>Invite ${nom} to prepare (shares only that a policy exists, the insurer and how to claim)</span></label>
@@ -527,7 +550,7 @@ V.last=()=>{const done=CHECKS.filter(c=>S.checks[c[0]]).length,iv=S.invite;const
  ${CHECKS.map(c=>`<label class="check"><input type="checkbox" data-ck="${c[0]}" ${S.checks[c[0]]?'checked':''}><span>${S.own?c[1].replace('Sunita','My nominee').replace(/^She /,'They '):c[1]}</span></label>`).join('')}</div>
  ${insight('62/73','respondents with insurance did not report clear nominee preparedness.')}
 </div>
- <div><div class="phone"><div class="ph">Nominee view · ${S.own?'your nominee':'Sunita'}</div>${phone}</div>
+ <div><div class="phone"><div class="ph">Nominee view · ${S.own?'your nominee':'Sunita (fictional)'}</div>${phone}</div>
  <button class="pri" data-go="beyond" style="margin:14px auto 0;display:block">Next: after a claim</button></div></div>
  <div class="card"><div class="three"><div><h3>General claim documents</h3><ul class="chg" style="font-size:13px">${DOCS.map(d=>`<li>${d}</li>`).join('')}</ul><p class="note" style="margin:4px 0 0">General guidance. The insurer confirms the exact list for each claim.</p></div>
  <div><h3>If something is stuck</h3><ol class="esc"><li>Insurer's claims helpline or branch</li><li>Insurer's grievance redressal officer</li><li>IRDAI Bima Bharosa portal</li><li>Insurance Ombudsman</li></ol></div>
@@ -537,7 +560,7 @@ V.beyond=()=>{const a=S.after,amt=+a.amt||0,used=a.prio.filter(p=>p.on).reduce((
  const ref={immediate:`Family support ${fr(mSupport(ps))}/mo`,liab:`Loans in the map: ${fmt(liab(ps))}`,edu:ps.some(p=>p.kind==='sibling'||p.kind==='child')?`Education in the map: ${fmt(ps.filter(p=>p.kind==='sibling'||p.kind==='child').reduce((s,p)=>s+p.m*12*p.y*sh(p),0))}`:'None in the map',health:'Not in the map',medium:'Family to decide',long:'Family to decide'};
  const nm=Object.fromEntries(PRIOS.map(p=>[p[0],p]));const ord=a.prio.filter(p=>p.on);
  const when={immediate:0,health:0,liab:1,edu:1,medium:2,long:2};const cols=[[],[],[]];ord.forEach((p,i)=>cols[when[p.id]].push(`#${i+1} ${nm[p.id][1]}${+p.amt?`: ${fmt(p.amt)}`:''}`));
- return`<div class="card"><div class="eyebrow">Beyond the Cheque · optional support</div><h2>After a claim, the family sets its own priorities</h2>
+ return`<div class="card"><div class="eyebrow">Beyond the Cheque · optional support</div><h2>After a claim, the family sets its own priorities${S.own?'':DEMO_TAG}</h2>
  <p class="lede">In grief, a lump sum is hard to plan. If the family wants it, FAMILYSHIELD offers a simple space to order priorities and note amounts. The family decides everything; the money stays entirely theirs.</p>
  <div class="row" style="grid-template-columns:minmax(0,260px) minmax(0,1fr);align-items:end"><div><label for="aAmt">Amount received (illustrative, ₹)</label><input type="number" id="aAmt" min="0" step="100000" value="${a.amt}"></div>
  <div><label>What kind of support would you like?</label><div class="seg">${[['checklist','Just a checklist'],['call','A call with a trained guide'],['later','Not now']].map(x=>`<button data-sup="${x[0]}" aria-pressed="${a.support===x[0]}">${x[1]}</button>`).join('')}</div></div></div></div>
@@ -559,6 +582,12 @@ V.eco=()=>`<div class="card"><div class="eyebrow">FAMILYSHIELD within the SBI Li
  <div class="card"><h3>What FAMILYSHIELD helps SBI Life understand</h3><div class="three">
  ${[['The lives that depend on each policyholder','Dependants, shared loans and responsibilities, mapped with consent.'],['The care that holds families up','Unpaid care made visible, without mixing it into income-based numbers.'],['The moments that matter','Life changes that call for a review, and nominees ready for the last mile.']].map(x=>`<div class="disc"><b>${x[0]}</b><br>${x[1]}</div>`).join('')}</div>
  <button class="ghost" data-go="home" style="margin-top:14px">Back to start</button></div>`;
+
+// ---------- journeys: Aarav's demo and the visitor's own family never share state
+function blankOwn(){const o=fresh();o.own=true;o.people=[];o.sel=null;o.care.who='Someone at home';o.care.tasks.forEach(x=>{x.on=false});o.cover={grp:0,grpOn:true,ind:0};o.checks={c1:false,c2:false,c3:false,c4:false,c5:false};o.after.amt=0;return o}
+function stash(){if(S.own)OWN=clone(S)}
+function startOwn(reset){endTour();stash();S=(!reset&&OWN)?Object.assign(clone(OWN),{tour:-1}):blankOwn();OWN=null;return go(S.view==='home'||S.view==='choose'||reset||!S.view?'care':S.view)}
+function startDemo(v){endTour();stash();S=fresh();return go(v)}
 
 // ---------- render
 function render(){const ae=document.activeElement;if(ae&&ae!==document.body&&$('main').contains(ae)&&/INPUT|SELECT/.test(ae.tagName)){ae.blur()}nav();$('main').innerHTML=`<div class="view">${V[S.view]()}</div>`;drawMap()}
@@ -584,8 +613,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-sel
   case 'simClaim':S.claim=0;render();[1,2,3,4].forEach(i=>setTimeout(()=>{S.claim=i;if(S.view==='last')render()},i*650));return;
   case 'help':S.help=true;return render();
   case 'bTour':return startTour();
-  case 'bOwn':case 'bOwn2':endTour();S=fresh();S.own=true;S.people=[];S.sel=null;S.care.who='Someone at home';S.care.tasks.forEach(x=>{x.on=false});S.cover={grp:0,grpOn:true,ind:0};S.checks={c1:false,c2:false,c3:false,c4:false,c5:false};return go('care');
-  case 'bReset':endTour();S=fresh();return go('home');
+  case 'bOwn':case 'bOwn2':case 'bOwn3':case 'bMine':return startOwn(false);
+  case 'bMineNew':return startOwn(true);
+  case 'bGuided':return startTour();
+  case 'bExplore':case 'bDemo':return startDemo('care');
+  case 'bReset':endTour();S=fresh();OWN=null;return go('home');
  }
 });
 document.addEventListener('keydown',e=>{const n=e.target.closest&&e.target.closest('[data-sel]');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();n.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
@@ -635,7 +667,7 @@ const TOUR=[
  {v:'last',a:()=>{S.invite={sent:true,accepted:true,shareSA:false};S.checks={c1:true,c2:true,c3:true,c4:true,c5:false}},c:()=>'LAST MILE. With consent, Sunita is invited to become claim-ready. She sees how to claim and whom to call, not his policy details. 62 of 73 insured respondents lacked clear nominee preparedness.'},
  {v:'beyond',a:()=>{S.after.ref=true},c:()=>'Beyond the Cheque. After a claim, the family orders its own priorities, with optional human support. No advice, and no control over the money.'},
  {v:'eco',c:()=>'How it fits: YONO 2.0 for discovery, FAMILYSHIELD for assessment, Smart Care for servicing, existing claims systems for claims, and people at every step. A conceptual architecture.'}];
-function startTour(){S=fresh();S.tour=0;showTour()}
+function startTour(){stash();S=fresh();S.tour=0;showTour()}
 function showTour(){const st=TOUR[S.tour];if(st.a)st.a();S.view=st.v;render();window.scrollTo({top:0,behavior:'smooth'});$('tour').classList.add('on');
  $('tDots').textContent=`Jury demo · ${S.tour+1} of ${TOUR.length}`;$('tTime').textContent=`about ${Math.max(0,(TOUR.length-S.tour-1)*8)} s left`;$('tBar').style.width=((S.tour+1)/TOUR.length*100)+'%';
  $('tCap').textContent=st.c();$('tBack').disabled=S.tour===0;$('tNext').textContent=S.tour===TOUR.length-1?'Finish':'Next';const m=$('main');m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')}
